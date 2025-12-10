@@ -1,0 +1,24 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model SensorData {
+  id        Int      @id @default(autoincrement())
+  current   Decimal  @db.Decimal(10, 6) // DECIMAL(10, 6) untuk presisi tinggi
+  status    String   @db.VarChar(20)   // NORMAL, WARNING, DANGER
+  timestamp BigInt   // timestamp dari ESP32 (millis)
+  createdAt DateTime @default(now()) @map("created_at")
+  
+  @@index([status])
+  @@index([timestamp])
+  @@map("sensor_data")
+}
+
