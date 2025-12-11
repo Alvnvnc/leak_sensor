@@ -33,6 +33,7 @@ interface ApiResponse {
 export default function SensorDashboard() {
   const [data, setData] = useState<SensorData[]>([])
   const [loading, setLoading] = useState(true)
+  const [timeFilter, setTimeFilter] = useState<string>('Semua Data')
   const [latestStatus, setLatestStatus] = useState<{
     status: string
     current: number
@@ -86,8 +87,39 @@ export default function SensorDashboard() {
     }
   }
 
-  // Generate data untuk main chart - show all data
-  const chartData = [...data].reverse().map((item) => ({
+  // Filter data berdasarkan waktu yang dipilih
+  const getFilteredData = () => {
+    if (timeFilter === 'Semua Data') {
+      return data
+    }
+
+    const now = new Date()
+    let filterDate = new Date()
+
+    switch (timeFilter) {
+      case '1 Jam Terakhir':
+        filterDate.setHours(now.getHours() - 1)
+        break
+      case '24 Jam Terakhir':
+        filterDate.setHours(now.getHours() - 24)
+        break
+      case '1 Minggu':
+        filterDate.setDate(now.getDate() - 7)
+        break
+      default:
+        return data
+    }
+
+    return data.filter((item) => {
+      const itemDate = new Date(item.createdAt)
+      return itemDate >= filterDate
+    })
+  }
+
+  const filteredData = getFilteredData()
+
+  // Generate data untuk main chart - menggunakan filtered data
+  const chartData = [...filteredData].reverse().map((item) => ({
     time: new Date(item.createdAt).toLocaleString('id-ID', { 
       day: '2-digit',
       month: 'short',
@@ -97,17 +129,17 @@ export default function SensorDashboard() {
     current: item.current,
   }))
 
-  // Calculate statistics
-  const avgCurrent = data.length > 0 
-    ? (data.reduce((sum, d) => sum + d.current, 0) / data.length).toFixed(4)
+  // Calculate statistics berdasarkan filtered data
+  const avgCurrent = filteredData.length > 0 
+    ? (filteredData.reduce((sum, d) => sum + d.current, 0) / filteredData.length).toFixed(4)
     : '0.0000'
   
-  const maxCurrent = data.length > 0
-    ? Math.max(...data.map(d => d.current)).toFixed(4)
+  const maxCurrent = filteredData.length > 0
+    ? Math.max(...filteredData.map(d => d.current)).toFixed(4)
     : '0.0000'
     
-  const minCurrent = data.length > 0
-    ? Math.min(...data.map(d => d.current)).toFixed(4)
+  const minCurrent = filteredData.length > 0
+    ? Math.min(...filteredData.map(d => d.current)).toFixed(4)
     : '0.0000'
 
   if (loading && data.length === 0) {
@@ -169,9 +201,13 @@ export default function SensorDashboard() {
               <div className="flex items-center justify-between mb-6">
                 <div>
                   <h3 className="text-lg font-bold text-slate-900">Grafik Historis Arus</h3>
-                  <p className="text-sm text-slate-500 mt-1">Monitoring data dalam rentang waktu ({data.length} data points)</p>
+                  <p className="text-sm text-slate-500 mt-1">Monitoring data dalam rentang waktu ({filteredData.length} data points)</p>
                 </div>
-                <select className="bg-slate-50 text-slate-700 text-sm font-medium px-4 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <select 
+                  value={timeFilter}
+                  onChange={(e) => setTimeFilter(e.target.value)}
+                  className="bg-slate-50 text-slate-700 text-sm font-medium px-4 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent cursor-pointer"
+                >
                   <option>Semua Data</option>
                   <option>1 Jam Terakhir</option>
                   <option>24 Jam Terakhir</option>

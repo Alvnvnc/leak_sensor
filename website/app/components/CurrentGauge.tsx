@@ -45,7 +45,7 @@ export default function CurrentGauge({ current, status, maxValue = 0.06 }: Curre
 
   return (
     <div className="flex flex-col items-center justify-center py-4">
-      <div className="relative w-full h-64">
+      <div className="relative w-full h-64" style={{ minHeight: '256px', minWidth: '0' }}>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie

@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: leak_sensor_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: leak_sensor_user
+      POSTGRES_PASSWORD: leak_sensor_password
+      POSTGRES_DB: leak_sensor_db
+    ports:
+      - "6049:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U leak_sensor_user -d leak_sensor_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  nextjs:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: leak_sensor_nextjs
+    restart: unless-stopped
+    ports:
+      - "6050:6050"
+    environment:
+      DATABASE_URL: postgresql://leak_sensor_user:leak_sensor_password@postgres:5432/leak_sensor_db
+      NEXT_PUBLIC_APP_URL: https://leakage.backsidearea.site
+      NODE_ENV: production
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: sh -c "prisma db push --accept-data-loss --skip-generate 2>/dev/null || true; node server.js"
+
+volumes:
+  postgres_data:
+

@@ -12,10 +12,11 @@ interface MainChartProps {
 
 export default function MainChart({ data, title }: MainChartProps) {
   return (
-    <div className="w-full">
+    <div className="w-full" style={{ minHeight: '320px', minWidth: '0' }}>
       {title && <h3 className="text-slate-900 font-semibold mb-4">{title}</h3>}
       
-      <ResponsiveContainer width="100%" height={320}>
+      <div style={{ width: '100%', height: '320px', minHeight: '320px' }}>
+        <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
           <defs>
             <linearGradient id="colorCurrent" x1="0" y1="0" x2="0" y2="1">
@@ -79,6 +80,7 @@ export default function MainChart({ data, title }: MainChartProps) {
           />
         </AreaChart>
       </ResponsiveContainer>
+      </div>
     </div>
   )
 }
