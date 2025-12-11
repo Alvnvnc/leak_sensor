@@ -25,6 +25,14 @@ yarn-error.log*
 # local env files
 .env
 .env*.local
+.env.docker
+*.env.docker
+
+# Cloudflare config (contains sensitive tunnel IDs and credentials paths)
+leakage-config.yml
+cloudflared-*.service
+cloudflared-*.yml
+CLOUDFLARE_SETUP.md
 
 # vercel
 .vercel

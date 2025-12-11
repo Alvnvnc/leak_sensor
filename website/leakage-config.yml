@@ -1,7 +1,0 @@
-tunnel: 3c5789a2-a770-45e5-beb0-babfdad26aed
-credentials-file: /etc/cloudflared/tunnels/3c5789a2-a770-45e5-beb0-babfdad26aed.json
-
-ingress:
-  - hostname: leakage.backsidearea.site
-    service: http://localhost:6050
-  - service: http_status:404

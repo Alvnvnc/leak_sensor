@@ -1,0 +1,58 @@
+# Environment files
+.env
+.env.*
+!.env.example
+*.env.local
+*.env.docker
+
+# Cloudflare config (contains sensitive tunnel IDs and credentials paths)
+**/leakage-config.yml
+**/cloudflared-*.service
+**/cloudflared-*.yml
+**/CLOUDFLARE_SETUP.md
+
+# Docker
+docker-compose.override.yml
+*.env.docker
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Prisma
+prisma/migrations/
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Backup files
+*.backup
+*.bak
