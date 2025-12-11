@@ -1,6 +1,8 @@
-# Leak Sensor Website - Next.js API
+# 🌐 Leak Sensor Website
 
-Website untuk menerima data sensor dari ESP32 menggunakan Next.js dengan App Router.
+Website dashboard untuk monitoring arus bocor menggunakan Next.js. Website ini menerima data dari ESP32 dan menampilkannya dalam bentuk visualisasi real-time.
+
+> 📖 **Untuk dokumentasi lengkap proyek, lihat [README.md](../README.md) di root directory**
 
 ## 🚀 Setup
 
@@ -171,4 +173,28 @@ npm run db:push
 - Pastikan database sudah dibuat sebelum menjalankan `db:push`
 - Untuk production, gunakan environment variables yang aman
 - Pastikan ESP32 dapat mengakses URL API (firewall, CORS, dll)
+
+---
+
+## 📚 Dokumentasi Lengkap
+
+Untuk informasi lebih detail tentang:
+- **ESP32 Setup**: Lihat [README utama - Setup ESP32](../README.md#-setup-esp32)
+- **Komponen Hardware**: Lihat [README utama - Komponen](../README.md#-komponen-yang-digunakan)
+- **Cara Kerja Sistem**: Lihat [README utama - Cara Kerja](../README.md#-cara-kerja-sistem)
+- **Troubleshooting**: Lihat [README utama - Troubleshooting](../README.md#-troubleshooting)
+- **Quick Start**: Lihat [QUICKSTART.md](QUICKSTART.md) untuk setup cepat
+
+---
+
+## 🔗 Link Terkait
+
+- [Next.js Documentation](https://nextjs.org/docs)
+- [Prisma Documentation](https://www.prisma.io/docs)
+- [Tailwind CSS](https://tailwindcss.com/docs)
+- [Recharts](https://recharts.org/)
+
+---
+
+**Selamat menggunakan!** 🚀
 
