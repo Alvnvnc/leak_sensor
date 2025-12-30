@@ -1,0 +1,133 @@
+% ============================================
+% BAB 9: LIBRARY UTILITIES
+% ============================================
+\section{Library Utilities}
+
+\subsection{telegram.ts - Notifikasi Telegram}
+
+\begin{lstlisting}[caption=Struktur telegram.ts]
+const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN
+const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID
+
+export async function sendTelegramNotification(message) {
+  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
+    console.log('Telegram tidak dikonfigurasi')
+    return false
+  }
+
+  const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`
+  
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      chat_id: TELEGRAM_CHAT_ID,
+      text: message,
+      parse_mode: 'HTML',
+    }),
+  })
+
+  return response.ok
+}
+
+export function formatAlertMessage(current, status) {
+  if (status === 'DANGER') {
+    return `BAHAYA! Arus bocor: ${current.toFixed(3)} A`
+  } else if (status === 'WARNING') {
+    return `PERINGATAN: Arus bocor: ${current.toFixed(3)} A`
+  }
+  return ''
+}
+\end{lstlisting}
+
+\textbf{Cara Kerja:}
+\begin{enumerate}
+    \item Ambil token dan chat ID dari environment variable
+    \item Kirim POST request ke API Telegram
+    \item Telegram mengirim pesan ke chat Anda
+\end{enumerate}
+
+\subsection{prisma.ts - Koneksi Database}
+
+\begin{lstlisting}[caption=Singleton Prisma Client]
+import { PrismaClient } from '@prisma/client'
+
+const globalForPrisma = globalThis as unknown as {
+  prisma: PrismaClient | undefined
+}
+
+export const prisma = globalForPrisma.prisma ?? new PrismaClient()
+
+if (process.env.NODE_ENV !== 'production') 
+  globalForPrisma.prisma = prisma
+\end{lstlisting}
+
+\textbf{Penjelasan:}\\
+File ini membuat satu instance Prisma Client yang digunakan di seluruh aplikasi. Ini mencegah pembuatan koneksi database berulang-ulang.
+
+\subsection{sensor-status.ts - Status Koneksi Sensor}
+
+\begin{lstlisting}[caption=Manajemen Status Sensor]
+let sensorStatus = {
+  lastSeen: new Date(0),
+  isOnline: false,
+  lastNotifiedOffline: false,
+}
+
+const OFFLINE_THRESHOLD = 300 * 1000  // 5 menit
+
+export function updateSensorLastSeen() {
+  const wasOffline = !sensorStatus.isOnline
+  sensorStatus.lastSeen = new Date()
+  sensorStatus.isOnline = true
+  return { wasOffline }
+}
+
+export function getSensorStatus() {
+  const timeSinceLastSeen = Date.now() - sensorStatus.lastSeen.getTime()
+  
+  if (timeSinceLastSeen > OFFLINE_THRESHOLD) {
+    sensorStatus.isOnline = false
+  }
+  
+  return {
+    isOnline: sensorStatus.isOnline,
+    lastSeen: sensorStatus.lastSeen,
+    offlineDuration: sensorStatus.isOnline ? null : timeSinceLastSeen,
+  }
+}
+\end{lstlisting}
+
+\subsection{Prisma Schema - Struktur Database}
+
+\begin{lstlisting}[caption=prisma/schema.prisma]
+model SensorData {
+  id        Int      @id @default(autoincrement())
+  current   Decimal  @db.Decimal(10, 6)
+  status    String   @db.VarChar(20)
+  timestamp BigInt
+  createdAt DateTime @default(now())
+  
+  @@index([status])
+  @@map("sensor_data")
+}
+\end{lstlisting}
+
+\begin{longtable}{|l|l|p{6cm}|}
+\hline
+\textbf{Field} & \textbf{Tipe} & \textbf{Penjelasan} \\
+\hline
+\endhead
+id & Int & Primary key, auto increment \\
+\hline
+current & Decimal & Nilai arus (presisi 6 desimal) \\
+\hline
+status & String & NORMAL, WARNING, DANGER \\
+\hline
+timestamp & BigInt & Waktu dari ESP32 (millis) \\
+\hline
+createdAt & DateTime & Waktu data diterima server \\
+\hline
+\end{longtable}
+
+\newpage

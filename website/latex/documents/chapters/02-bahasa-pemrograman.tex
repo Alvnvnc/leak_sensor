@@ -1,0 +1,51 @@
+% ============================================
+% BAB 2: BAHASA PEMROGRAMAN
+% ============================================
+\section{Memahami Bahasa Pemrograman}
+
+\subsection{Apa Itu JavaScript?}
+
+\textbf{JavaScript} adalah bahasa pemrograman yang digunakan untuk membuat website menjadi interaktif. Tanpa JavaScript, website hanya bisa menampilkan teks dan gambar statis.
+
+Contoh yang dilakukan JavaScript di website kita:
+\begin{itemize}
+    \item Mengupdate grafik secara otomatis setiap 2 detik
+    \item Menampilkan animasi saat data di-refresh
+    \item Memproses klik tombol "Download CSV"
+\end{itemize}
+
+\subsection{Apa Itu TypeScript?}
+
+\textbf{TypeScript} adalah JavaScript dengan \textbf{fitur tambahan} untuk mencegah kesalahan.
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Analogi:}\\
+Bayangkan menulis dengan:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{JavaScript} = Menulis dengan pensil biasa. Cepat, tapi kalau salah sulit dicari.
+    \item \textbf{TypeScript} = Menulis dengan pensil yang bisa mendeteksi kesalahan ejaan otomatis. Lebih aman.
+\end{itemize}
+}}
+\end{center}
+
+\subsection{Kenapa File .tsx dan .ts, Bukan .js?}
+
+\begin{longtable}{|l|l|p{7cm}|}
+\hline
+\textbf{Ekstensi} & \textbf{Nama} & \textbf{Penjelasan} \\
+\hline
+\endhead
+.js & JavaScript & File JavaScript murni \\
+\hline
+.ts & TypeScript & JavaScript dengan pengecekan tipe data \\
+\hline
+.tsx & TypeScript + JSX & TypeScript untuk membuat tampilan (UI) \\
+\hline
+.jsx & JavaScript + JSX & JavaScript untuk membuat tampilan (UI) \\
+\hline
+\end{longtable}
+
+\textbf{Fakta penting:} Meskipun kita menulis dalam \texttt{.tsx/.ts}, komputer tidak bisa langsung menjalankannya. File-file ini harus \textbf{dikonversi} (di-compile) menjadi \texttt{.js} biasa sebelum bisa dijalankan. Proses ini dilakukan otomatis oleh Next.js.
+
+\newpage

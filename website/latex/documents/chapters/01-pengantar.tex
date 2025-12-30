@@ -1,0 +1,70 @@
+% ============================================
+% BAB 1: PENGANTAR
+% ============================================
+\section{Pengantar: Apa Itu Aplikasi Web?}
+
+Sebelum membahas tentang Leak Sensor Monitor, mari kita pahami dulu konsep-konsep dasar yang penting.
+
+\subsection{Apa Itu Website dan Aplikasi Web?}
+
+Bayangkan website seperti \textbf{buku digital} yang bisa diakses dari mana saja melalui browser (Chrome, Firefox, dll). Perbedaannya:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Website Biasa}: Seperti buku yang isinya tetap (statis). Contoh: Wikipedia, blog.
+    \item \textbf{Aplikasi Web}: Seperti buku yang bisa berubah-ubah isinya secara langsung (dinamis). Contoh: Facebook, Gmail, dan \textbf{Leak Sensor Monitor} kita.
+\end{itemize}
+
+Leak Sensor Monitor adalah \textbf{aplikasi web} karena datanya terus berubah setiap saat --- setiap kali sensor mengirim data baru, tampilan di website langsung berubah.
+
+\subsection{Apa Itu Server?}
+
+\textbf{Server} adalah komputer yang bertugas \textbf{melayani} permintaan. Kata "server" berasal dari bahasa Inggris yang berarti "pelayan".
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Analogi Restoran:}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Pelanggan} = Anda yang membuka website di browser
+    \item \textbf{Pelayan (Server)} = Komputer yang menyediakan website
+    \item \textbf{Menu} = Halaman website yang ditampilkan
+    \item \textbf{Dapur} = Database yang menyimpan data
+\end{itemize}
+}}
+\end{center}
+
+Saat Anda membuka \texttt{leaksensor.erplabdev.cloud}:
+\begin{enumerate}
+    \item Browser Anda mengirim permintaan ke server
+    \item Server mencari data yang diminta
+    \item Server mengirim halaman website ke browser Anda
+    \item Browser menampilkan hasilnya
+\end{enumerate}
+
+\subsection{Kenapa Laptop Harus Menyala 24 Jam?}
+
+Karena laptop Anda ADALAH server-nya!
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Ilustrasi:}\\
+Bayangkan toko yang buka 24 jam. Kalau toko tutup, pelanggan tidak bisa masuk. Sama halnya dengan server:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Laptop menyala} = Toko buka = Website bisa diakses
+    \item \textbf{Laptop mati} = Toko tutup = Website tidak bisa diakses
+\end{itemize}
+}}
+\end{center}
+
+Ada dua tugas utama yang dijalankan laptop Anda:
+\begin{enumerate}
+    \item \textbf{Menerima data dari sensor ESP32} --- Setiap beberapa detik, sensor mengirim data arus listrik ke laptop Anda
+    \item \textbf{Menampilkan website} --- Saat ada yang membuka website, laptop mengirim tampilan dashboard
+\end{enumerate}
+
+\textbf{Alternatif agar laptop tidak perlu menyala terus:}
+\begin{itemize}
+    \item Menggunakan \textbf{VPS (Virtual Private Server)} --- Komputer virtual yang disewa di internet, menyala 24/7
+    \item Menggunakan \textbf{Cloud Hosting} seperti Vercel, Railway, atau DigitalOcean
+\end{itemize}
+
+\newpage

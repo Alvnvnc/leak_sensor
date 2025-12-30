@@ -1,0 +1,96 @@
+% ============================================
+% BAB 7: KOMPONEN
+% ============================================
+\section{Komponen-Komponen UI}
+
+\subsection{CurrentGauge.tsx - Gauge Pembacaan Arus}
+
+Komponen ini menampilkan gauge setengah lingkaran untuk nilai arus saat ini.
+
+\begin{lstlisting}[caption=Struktur CurrentGauge]
+interface CurrentGaugeProps {
+  current: number   // Nilai arus saat ini
+  status: string    // NORMAL, WARNING, DANGER
+  maxValue?: number // Nilai maksimum gauge (default 0.06)
+}
+
+export default function CurrentGauge({ current, status, maxValue = 0.06 }) {
+  // Hitung persentase (0-100)
+  const percentage = Math.min((current / maxValue) * 100, 100)
+
+  // Tentukan warna berdasarkan status
+  const getColor = () => {
+    switch (status) {
+      case 'NORMAL': return { primary: '#10b981', light: '#d1fae5' }
+      case 'WARNING': return { primary: '#f59e0b', light: '#fef3c7' }
+      case 'DANGER': return { primary: '#ef4444', light: '#fee2e2' }
+    }
+  }
+  
+  // Render PieChart setengah lingkaran
+  return (
+    <PieChart>
+      <Pie startAngle={180} endAngle={0} ... />
+    </PieChart>
+  )
+}
+\end{lstlisting}
+
+\textbf{Cara Kerja Gauge:}\\
+Gauge sebenarnya adalah \textbf{Pie Chart} (diagram lingkaran) yang hanya menampilkan setengahnya:
+\begin{itemize}
+    \item \texttt{startAngle={180}} --- Mulai dari sisi kiri
+    \item \texttt{endAngle={0}} --- Berakhir di sisi kanan
+\end{itemize}
+
+\subsection{MainChart.tsx - Grafik Historis}
+
+Komponen grafik area untuk menampilkan historis pembacaan arus.
+
+\begin{lstlisting}[caption=Struktur MainChart]
+interface MainChartProps {
+  data: { time: string, current: number }[]
+  title: string
+}
+
+export default function MainChart({ data, title }) {
+  return (
+    <AreaChart data={data}>
+      <CartesianGrid strokeDasharray="3 3" />
+      <XAxis dataKey="time" />
+      <YAxis />
+      <Tooltip />
+      <Area type="monotone" dataKey="current" 
+            stroke="#3b82f6" fill="url(#colorCurrent)" />
+    </AreaChart>
+  )
+}
+\end{lstlisting}
+
+\subsection{DataTable.tsx - Tabel Data}
+
+Komponen tabel dengan pagination dan export CSV.
+
+\textbf{Fitur:}
+\begin{itemize}
+    \item Pagination client-side (10 item per halaman)
+    \item Tombol export CSV dengan opsi waktu
+    \item Badge status berwarna
+\end{itemize}
+
+\subsection{Komponen Pendukung Lainnya}
+
+\begin{longtable}{|l|p{8cm}|}
+\hline
+\textbf{Komponen} & \textbf{Fungsi} \\
+\hline
+\endhead
+MiniChart.tsx & Grafik sparkline kecil (tinggi 60px) \\
+\hline
+StatCard.tsx & Kartu statistik dengan ikon dan warna \\
+\hline
+StatusDonut.tsx & Donut chart untuk distribusi status \\
+\hline
+\end{longtable}
+
+\newpage

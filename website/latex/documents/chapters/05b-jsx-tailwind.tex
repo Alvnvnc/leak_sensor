@@ -1,0 +1,224 @@
+% ============================================
+% BAB TAMBAHAN: JSX DAN TAILWIND CSS
+% ============================================
+\section{JSX dan Tailwind CSS dalam TSX}
+
+\subsection{Mengapa Ada HTML di Dalam TypeScript?}
+
+Jika Anda melihat file \texttt{.tsx}, mungkin Anda bingung: "Kenapa ada kode HTML di dalam file JavaScript/TypeScript?"
+
+\begin{lstlisting}[caption=Contoh Kode TSX]
+function MyComponent() {
+  return (
+    <div className="bg-white p-4 rounded-lg">
+      <h1 className="text-2xl font-bold text-blue-600">
+        Halo Dunia!
+      </h1>
+      <p className="text-gray-500">Ini adalah paragraf.</p>
+    </div>
+  )
+}
+\end{lstlisting}
+
+Ini bukan HTML asli, ini adalah \textbf{JSX} (JavaScript XML).
+
+\subsection{Apa Itu JSX?}
+
+JSX adalah cara menulis "HTML-like" di dalam JavaScript. Ini adalah fitur khusus React yang memudahkan pembuatan tampilan.
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Fakta Penting:}\\
+JSX \textbf{bukan} HTML. JSX akan dikonversi menjadi JavaScript biasa oleh compiler. Browser tidak menjalankan JSX secara langsung.
+}}
+\end{center}
+
+\textbf{Contoh konversi JSX ke JavaScript:}
+
+\begin{lstlisting}[caption=JSX (yang kita tulis)]
+<div className="container">
+  <h1>Hello</h1>
+</div>
+\end{lstlisting}
+
+\begin{lstlisting}[caption=JavaScript (hasil compile)]
+React.createElement('div', 
+  { className: 'container' },
+  React.createElement('h1', null, 'Hello')
+)
+\end{lstlisting}
+
+\subsection{Perbedaan JSX vs HTML}
+
+\begin{longtable}{|l|l|p{5cm}|}
+\hline
+\textbf{Fitur} & \textbf{HTML} & \textbf{JSX} \\
+\hline
+\endhead
+Atribut class & \texttt{class="..."} & \texttt{className="..."} \\
+\hline
+Event onclick & \texttt{onclick="..."} & \texttt{onClick=\{...\}} \\
+\hline
+Style inline & \texttt{style="color:red"} & \texttt{style=\{\{color:'red'\}\}} \\
+\hline
+Self-closing & \texttt{<img>} boleh & \texttt{<img />} wajib \\
+\hline
+Variabel & Tidak bisa & \texttt{\{namaVariabel\}} \\
+\hline
+\end{longtable}
+
+\subsection{Apa Itu Tailwind CSS?}
+
+Tailwind CSS adalah framework CSS yang menggunakan \textbf{utility classes}. Alih-alih menulis CSS di file terpisah, Anda menulis class langsung di elemen.
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Tanpa Tailwind (CSS tradisional):}\\[0.3cm]
+\texttt{.tombol \{ background-color: blue; padding: 8px 16px; border-radius: 4px; \}}\\[0.3cm]
+\texttt{<button class="tombol">Klik</button>}\\[0.5cm]
+\textbf{Dengan Tailwind:}\\[0.3cm]
+\texttt{<button className="bg-blue-500 px-4 py-2 rounded">Klik</button>}
+}}
+\end{center}
+
+\subsection{Membaca Class Tailwind}
+
+\begin{longtable}{|l|p{8cm}|}
+\hline
+\textbf{Class} & \textbf{Artinya} \\
+\hline
+\endhead
+bg-white & Background warna putih \\
+\hline
+bg-blue-500 & Background biru (level 500 dari skala 50-950) \\
+\hline
+text-red-600 & Teks warna merah \\
+\hline
+text-2xl & Ukuran teks 2x lebih besar dari normal \\
+\hline
+font-bold & Teks tebal (bold) \\
+\hline
+p-4 & Padding 4 unit (1rem = 16px) di semua sisi \\
+\hline
+px-4 & Padding horizontal (kiri-kanan) 4 unit \\
+\hline
+py-2 & Padding vertical (atas-bawah) 2 unit \\
+\hline
+m-4 & Margin 4 unit di semua sisi \\
+\hline
+rounded & Border radius (sudut tumpul) \\
+\hline
+rounded-lg & Border radius lebih besar \\
+\hline
+shadow & Bayangan elemen \\
+\hline
+flex & Display flex (untuk layout) \\
+\hline
+items-center & Align items di tengah (vertical) \\
+\hline
+justify-between & Justify content space-between \\
+\hline
+gap-4 & Jarak antar elemen flex 4 unit \\
+\hline
+w-full & Width 100\% \\
+\hline
+h-10 & Height 10 unit (2.5rem) \\
+\hline
+hover:bg-blue-600 & Background biru saat di-hover \\
+\hline
+\end{longtable}
+
+\subsection{Contoh Nyata dari Aplikasi Kita}
+
+\begin{lstlisting}[caption=Tombol Download CSV]
+<button 
+  className="flex items-center gap-2 px-4 py-2 
+             bg-blue-600 text-white rounded-lg 
+             hover:bg-blue-700 shadow-sm"
+>
+  <Download className="w-4 h-4" />
+  Download CSV
+</button>
+\end{lstlisting}
+
+\textbf{Penjelasan class:}
+\begin{itemize}
+    \item \texttt{flex items-center gap-2} --- Layout flex, ikon dan teks rata tengah, jarak 2 unit
+    \item \texttt{px-4 py-2} --- Padding horizontal 4, vertical 2
+    \item \texttt{bg-blue-600} --- Background biru
+    \item \texttt{text-white} --- Teks putih
+    \item \texttt{rounded-lg} --- Sudut tumpul
+    \item \texttt{hover:bg-blue-700} --- Saat di-hover, warna lebih gelap
+    \item \texttt{shadow-sm} --- Bayangan kecil
+\end{itemize}
+
+\subsection{Contoh Card Statistik}
+
+\begin{lstlisting}[caption=Card dengan Shadow dan Hover]
+<div className="bg-white rounded-2xl p-6 
+                shadow-lg hover:shadow-xl 
+                transition-all duration-300 
+                border border-slate-100">
+  <div className="flex items-start justify-between mb-4">
+    <div className="w-10 h-10 bg-blue-50 rounded-lg 
+                    flex items-center justify-center">
+      <TrendingUp className="w-5 h-5 text-blue-600" />
+    </div>
+    <span className="text-xs font-semibold 
+                     text-slate-500 uppercase">
+      Rata-rata
+    </span>
+  </div>
+  <p className="text-3xl font-bold text-slate-900">
+    {avgCurrent}
+  </p>
+  <p className="text-sm text-slate-500">Ampere</p>
+</div>
+\end{lstlisting}
+
+\textbf{Penjelasan fitur:}
+\begin{itemize}
+    \item \texttt{rounded-2xl} --- Sudut sangat tumpul
+    \item \texttt{shadow-lg} --- Bayangan besar
+    \item \texttt{hover:shadow-xl} --- Bayangan lebih besar saat hover
+    \item \texttt{transition-all duration-300} --- Animasi smooth 300ms
+    \item \texttt{border border-slate-100} --- Border tipis abu-abu
+    \item \texttt{\{avgCurrent\}} --- Variabel JavaScript di dalam JSX
+\end{itemize}
+
+\subsection{globals.css - Custom CSS}
+
+Selain Tailwind, ada juga CSS custom di \texttt{app/globals.css}:
+
+\begin{lstlisting}[caption=Custom CSS Classes]
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom shadow untuk card */
+.card-shadow {
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05), 
+              0 1px 2px rgba(0,0,0,0.1);
+}
+
+.card-shadow-hover {
+  box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+}
+\end{lstlisting}
+
+\subsection{Ringkasan}
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Yang perlu diingat:}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{JSX} = Cara menulis "HTML" di dalam JavaScript/TypeScript
+    \item \textbf{className} = Pengganti \texttt{class} di HTML
+    \item \textbf{Tailwind} = CSS framework dengan utility classes
+    \item \textbf{Kurung kurawal \{\}} = Untuk memasukkan JavaScript di dalam JSX
+    \item File \texttt{.tsx} = TypeScript + JSX
+\end{itemize}
+}}
+\end{center}
+
+\newpage

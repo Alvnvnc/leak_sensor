@@ -1,0 +1,88 @@
+% ============================================
+% BAB 5: REACT
+% ============================================
+\section{Apa Itu React dan Mengapa Digunakan?}
+
+\subsection{Masalah dengan HTML Biasa}
+
+Bayangkan Anda membuat website dengan HTML biasa. Setiap kali data berubah, Anda harus mengubah \textbf{seluruh} halaman. Ini seperti menulis ulang buku setiap kali ada 1 kata yang berubah.
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Contoh Masalah:}\\
+Website menampilkan arus 0.012 A. Saat sensor mengirim data baru 0.015 A, dengan HTML biasa Anda harus me-refresh seluruh halaman. Dengan React, hanya \textbf{bagian angka} yang berubah.
+}}
+\end{center}
+
+\subsection{React: Solusi untuk Website Dinamis}
+
+\textbf{React} adalah library JavaScript yang memecah tampilan menjadi bagian-bagian kecil yang disebut \textbf{komponen}. Setiap komponen bisa diperbarui secara mandiri.
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Analogi LEGO:}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{HTML biasa} = Membuat patung dari tanah liat. Kalau mau ubah 1 bagian, harus ubah semuanya.
+    \item \textbf{React} = Membuat dari LEGO. Mau ubah 1 blok? Cabut yang lama, pasang yang baru. Bagian lain tidak terpengaruh.
+\end{itemize}
+}}
+\end{center}
+
+\subsection{Struktur Komponen di Aplikasi Kita}
+
+\begin{verbatim}
+SensorDashboard (Komponen Utama)
+|
++-- CurrentGauge (Gauge pembacaan saat ini)
+|
++-- MainChart (Grafik historis)
+|
++-- DataTable (Tabel data)
+    |
+    +-- Pagination (Navigasi halaman)
+\end{verbatim}
+
+\subsection{Konsep Penting dalam React}
+
+\subsubsection{State (Keadaan)}
+\textbf{State} adalah data yang bisa berubah-ubah. Saat state berubah, React otomatis memperbarui tampilan.
+
+\begin{lstlisting}[caption=Contoh State]
+// Membuat state bernama 'data' dengan nilai awal []
+const [data, setData] = useState([])
+
+// Mengubah nilai state
+setData(dataBaruDariServer)
+// React otomatis memperbarui tampilan!
+\end{lstlisting}
+
+\subsubsection{Props (Properti)}
+\textbf{Props} adalah data yang dikirim dari komponen induk ke komponen anak.
+
+\begin{lstlisting}[caption=Contoh Props]
+// Komponen induk mengirim data
+<CurrentGauge current={0.012} status="NORMAL" />
+
+// Komponen anak menerima data
+function CurrentGauge({ current, status }) {
+  return <div>{current} A - {status}</div>
+}
+\end{lstlisting}
+
+\subsubsection{useEffect (Efek Samping)}
+\textbf{useEffect} digunakan untuk menjalankan kode saat komponen dimuat atau saat data berubah.
+
+\begin{lstlisting}[caption=Contoh useEffect]
+useEffect(() => {
+  // Kode ini dijalankan saat komponen dimuat
+  ambilDataDariServer()
+  
+  // Jalankan ulang setiap 2 detik
+  const interval = setInterval(ambilDataDariServer, 2000)
+  
+  // Bersihkan interval saat komponen dihapus
+  return () => clearInterval(interval)
+}, [])
+\end{lstlisting}
+
+\newpage

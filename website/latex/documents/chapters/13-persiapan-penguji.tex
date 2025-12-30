@@ -1,0 +1,287 @@
+% ============================================
+% BAB 13: PERSIAPAN PERTANYAAN PENGUJI
+% ============================================
+\section{Persiapan Menghadapi Pertanyaan Penguji}
+
+Bab ini berisi pertanyaan-pertanyaan yang mungkin diajukan penguji, beserta jawaban dan persiapan pertanyaan lanjutan.
+
+% =========================================
+\subsection{Pertanyaan Umum tentang Proyek}
+% =========================================
+
+\subsubsection{P1: "Jelaskan apa yang dilakukan aplikasi ini?"}
+
+\textbf{Jawaban:}\\
+Aplikasi ini adalah sistem monitoring kebocoran arus listrik secara real-time. Sensor ESP32 membaca nilai arus listrik setiap beberapa detik, mengirim data ke server melalui internet, dan website menampilkan data tersebut dalam bentuk dashboard dengan grafik, gauge, dan tabel.
+
+\textbf{Pertanyaan Lanjutan yang Mungkin:}
+\begin{itemize}
+    \item \textbf{"Kenapa harus real-time?"} --- Karena kebocoran arus bisa berbahaya (kebakaran, kesetrum), jadi harus dideteksi secepatnya.
+    \item \textbf{"Berapa cepat updatenya?"} --- Data diperbarui setiap 2 detik di website.
+    \item \textbf{"Apa bedanya dengan monitoring biasa?"} --- Monitoring ini bisa diakses dari mana saja melalui internet dan mengirim notifikasi otomatis ke Telegram.
+\end{itemize}
+
+% -----------------------------------------
+\subsubsection{P2: "Kenapa menggunakan Next.js? Kenapa tidak pakai HTML biasa?"}
+
+\textbf{Jawaban:}\\
+HTML biasa hanya bisa menampilkan konten statis. Untuk membuat website yang update otomatis setiap 2 detik tanpa refresh manual, saya butuh React/Next.js. Next.js juga menyediakan API routes untuk menerima data dari ESP32.
+
+\textbf{Pertanyaan Lanjutan yang Mungkin:}
+\begin{itemize}
+    \item \textbf{"Apa bedanya React dengan Next.js?"} --- React adalah library untuk membuat UI, Next.js adalah framework yang menambahkan fitur seperti routing, API routes, dan optimasi.
+    \item \textbf{"Apa itu API routes?"} --- Endpoint yang menerima data dari ESP32 dan menyimpan ke database. Contoh: POST /api/sensor-data.
+    \item \textbf{"Bisa tidak pakai framework lain?"} --- Bisa, misalnya Vue.js atau Angular, tapi Next.js lebih populer dan banyak dokumentasinya.
+\end{itemize}
+
+% -----------------------------------------
+\subsubsection{P3: "Kenapa menggunakan TypeScript, bukan JavaScript biasa?"}
+
+\textbf{Jawaban:}\\
+TypeScript menambahkan pengecekan tipe data. Misalnya, jika saya salah menulis \texttt{current} menjadi \texttt{curent}, TypeScript langsung memberikan error sebelum program dijalankan. Ini mencegah bug yang sulit ditemukan.
+
+\textbf{Pertanyaan Lanjutan yang Mungkin:}
+\begin{itemize}
+    \item \textbf{"Contoh error yang bisa dicegah?"} --- Misalnya mencoba mengakses \texttt{data.status} padahal \texttt{data} adalah \texttt{null}. TypeScript akan memperingatkan.
+    \item \textbf{"Apakah TypeScript lebih lambat?"} --- Tidak, karena TypeScript di-compile menjadi JavaScript biasa sebelum dijalankan.
+    \item \textbf{"Apa itu interface?"} --- Interface adalah "cetakan" yang mendefinisikan struktur data yang valid.
+\end{itemize}
+
+% =========================================
+\subsection{Pertanyaan tentang Database}
+% =========================================
+
+\subsubsection{P4: "Kenapa menggunakan PostgreSQL?"}
+
+\textbf{Jawaban:}\\
+PostgreSQL adalah database relasional yang handal, gratis, dan mendukung tipe data yang kompleks seperti DECIMAL untuk presisi tinggi (6 angka di belakang koma untuk nilai arus).
+
+\textbf{Pertanyaan Lanjutan yang Mungkin:}
+\begin{itemize}
+    \item \textbf{"Kenapa tidak MySQL?"} --- Bisa pakai MySQL juga, tapi PostgreSQL lebih baik untuk data presisi tinggi dan lebih banyak fitur.
+    \item \textbf{"Kenapa tidak NoSQL seperti MongoDB?"} --- Data sensor terstruktur dengan baik (id, current, status, timestamp), jadi SQL lebih cocok.
+    \item \textbf{"Berapa banyak data yang bisa disimpan?"} --- PostgreSQL bisa menyimpan jutaan record. Saat ini sudah ada ribuan data.
+\end{itemize}
+
+% -----------------------------------------
+\subsubsection{P5: "Apa itu Prisma? Kenapa tidak langsung query SQL?"}
+
+\textbf{Jawaban:}\\
+Prisma adalah ORM (Object-Relational Mapping) yang memungkinkan saya menulis query database dengan JavaScript, bukan SQL. Ini lebih mudah dibaca dan mengurangi kesalahan penulisan SQL.
+
+\textbf{Contoh Perbandingan:}
+\begin{verbatim}
+SQL biasa:
+SELECT * FROM sensor_data WHERE status = 'DANGER' ORDER BY created_at DESC;
+
+Dengan Prisma:
+prisma.sensorData.findMany({
+  where: { status: 'DANGER' },
+  orderBy: { createdAt: 'desc' }
+})
+\end{verbatim}
+
+\textbf{Pertanyaan Lanjutan yang Mungkin:}
+\begin{itemize}
+    \item \textbf{"Apakah Prisma lebih lambat?"} --- Tidak signifikan. Prisma menghasilkan query SQL yang optimal.
+    \item \textbf{"Bagaimana jika butuh query kompleks?"} --- Prisma mendukung raw SQL jika diperlukan.
+    \item \textbf{"Apa itu migration?"} --- Perintah untuk menyinkronkan schema dengan database. Contoh: \texttt{npx prisma db push}.
+\end{itemize}
+
+% =========================================
+\subsection{Pertanyaan tentang API dan Data Flow}
+% =========================================
+
+\subsubsection{P6: "Bagaimana data mengalir dari sensor ke website?"}
+
+\textbf{Jawaban (jelaskan dengan urutan):}
+\begin{enumerate}
+    \item Sensor ESP32 membaca arus listrik
+    \item ESP32 mengirim HTTP POST ke \texttt{/api/sensor-data} dengan data JSON
+    \item Server memvalidasi data dan menyimpan ke PostgreSQL
+    \item Website melakukan fetch setiap 2 detik ke \texttt{/api/sensor-data}
+    \item Data ditampilkan di dashboard
+\end{enumerate}
+
+\textbf{Pertanyaan Lanjutan yang Mungkin:}
+\begin{itemize}
+    \item \textbf{"Apa itu HTTP POST?"} --- Metode untuk mengirim data ke server. POST untuk mengirim, GET untuk mengambil.
+    \item \textbf{"Apa format datanya?"} --- JSON, contoh: \texttt{\{"current": 0.012, "status": "NORMAL"\}}
+    \item \textbf{"Bagaimana jika server mati?"} --- Data dari ESP32 akan gagal terkirim (timeout). Setelah server nyala, sistem kembali normal tapi data selama mati hilang.
+\end{itemize}
+
+% -----------------------------------------
+\subsubsection{P7: "Apa itu REST API?"}
+
+\textbf{Jawaban:}\\
+REST API adalah cara standar untuk berkomunikasi antar sistem melalui HTTP. Ada beberapa metode:
+\begin{itemize}
+    \item \textbf{GET} --- Mengambil data (contoh: melihat daftar sensor data)
+    \item \textbf{POST} --- Membuat data baru (contoh: ESP32 mengirim data)
+    \item \textbf{PUT/PATCH} --- Mengubah data yang ada
+    \item \textbf{DELETE} --- Menghapus data
+\end{itemize}
+
+\textbf{Pertanyaan Lanjutan yang Mungkin:}
+\begin{itemize}
+    \item \textbf{"Endpoint apa saja yang ada?"} --- POST/GET \texttt{/api/sensor-data}, GET \texttt{/api/sensor-data/export}, GET \texttt{/api/sensor-status}.
+    \item \textbf{"Bagaimana mengamankan API?"} --- Bisa ditambahkan authentication (API key, JWT) untuk membatasi akses.
+    \item \textbf{"Apa bedanya REST dengan GraphQL?"} --- REST punya endpoint terpisah, GraphQL satu endpoint untuk semua query.
+\end{itemize}
+
+% =========================================
+\subsection{Pertanyaan tentang Frontend (React)}
+% =========================================
+
+\subsubsection{P8: "Apa itu State dalam React?"}
+
+\textbf{Jawaban:}\\
+State adalah data yang bisa berubah dalam komponen. Saat state berubah, React otomatis memperbarui tampilan.
+
+\textbf{Contoh:}
+\begin{lstlisting}
+const [count, setCount] = useState(0)
+
+// Saat tombol diklik:
+setCount(count + 1)  // React akan re-render
+\end{lstlisting}
+
+\textbf{Pertanyaan Lanjutan yang Mungkin:}
+\begin{itemize}
+    \item \textbf{"Bedanya state dengan variabel biasa?"} --- Variabel biasa tidak memicu re-render. State memicu.
+    \item \textbf{"Apa itu props?"} --- Data yang dikirim dari komponen induk ke komponen anak.
+    \item \textbf{"Kapan pakai state vs props?"} --- State untuk data internal, props untuk data dari luar.
+\end{itemize}
+
+% -----------------------------------------
+\subsubsection{P9: "Apa itu useEffect? Kapan digunakan?"}
+
+\textbf{Jawaban:}\\
+useEffect digunakan untuk menjalankan "efek samping" seperti:
+\begin{itemize}
+    \item Mengambil data dari API saat komponen dimuat
+    \item Membuat interval/timer
+    \item Berlangganan ke event
+\end{itemize}
+
+\textbf{Contoh di aplikasi kita:}
+\begin{lstlisting}
+useEffect(() => {
+  fetchData()  // Ambil data
+  const interval = setInterval(fetchData, 2000)  // Ulangi tiap 2 detik
+  return () => clearInterval(interval)  // Bersihkan saat unmount
+}, [])
+\end{lstlisting}
+
+\textbf{Pertanyaan Lanjutan yang Mungkin:}
+\begin{itemize}
+    \item \textbf{"Apa itu dependency array []?"} --- Array di akhir useEffect. [] artinya jalan sekali saat mount. Jika ada variabel, jalan setiap variabel berubah.
+    \item \textbf{"Kenapa perlu return function?"} --- Untuk "cleanup" (membersihkan) saat komponen dihapus, misalnya menghentikan interval.
+    \item \textbf{"Apa bedanya dengan useLayoutEffect?"} --- useLayoutEffect berjalan sebelum browser render, useEffect setelah. Biasanya useEffect cukup.
+\end{itemize}
+
+% =========================================
+\subsection{Pertanyaan tentang Infrastruktur}
+% =========================================
+
+\subsubsection{P10: "Kenapa laptop/server harus menyala terus?"}
+
+\textbf{Jawaban:}\\
+Karena laptop menjalankan server (Next.js) dan database (PostgreSQL). Jika server mati:
+\begin{itemize}
+    \item Website tidak bisa diakses
+    \item ESP32 tidak bisa mengirim data
+    \item Notifikasi Telegram tidak berfungsi
+\end{itemize}
+
+\textbf{Pertanyaan Lanjutan yang Mungkin:}
+\begin{itemize}
+    \item \textbf{"Bagaimana solusinya?"} --- Menggunakan VPS (Virtual Private Server) atau cloud hosting seperti Vercel, Railway, atau DigitalOcean.
+    \item \textbf{"Berapa biaya VPS?"} --- Mulai dari sekitar Rp 50.000-100.000/bulan untuk yang dasar.
+    \item \textbf{"Apakah bisa gratis?"} --- Vercel menyediakan hosting gratis untuk project kecil, tapi database perlu hosting terpisah.
+\end{itemize}
+
+% =========================================
+\subsection{Pertanyaan tentang Fitur}
+% =========================================
+
+\subsubsection{P11: "Bagaimana sistem notifikasi Telegram bekerja?"}
+
+\textbf{Jawaban:}
+\begin{enumerate}
+    \item Saya membuat bot Telegram via @BotFather
+    \item BotFather memberikan token (semacam password)
+    \item Token disimpan di file \texttt{.env}
+    \item Saat ada status WARNING/DANGER, aplikasi memanggil Telegram API
+    \item Telegram mengirim pesan ke chat saya
+\end{enumerate}
+
+\textbf{Pertanyaan Lanjutan yang Mungkin:}
+\begin{itemize}
+    \item \textbf{"Kenapa Telegram, bukan WhatsApp?"} --- Telegram API gratis dan mudah. WhatsApp API berbayar dan lebih rumit.
+    \item \textbf{"Bisa kirim ke banyak orang?"} --- Ya, bisa kirim ke grup atau multiple chat ID.
+    \item \textbf{"Bagaimana jika internet mati?"} --- Notifikasi gagal terkirim, tapi data tetap tersimpan di database.
+\end{itemize}
+
+% -----------------------------------------
+\subsubsection{P12: "Bagaimana fitur export CSV bekerja?"}
+
+\textbf{Jawaban:}\\
+Saat user klik "Download CSV":
+\begin{enumerate}
+    \item Frontend mengirim request ke \texttt{/api/sensor-data/export}
+    \item Backend mengambil data dari database sesuai filter
+    \item Data diformat menjadi string CSV (comma-separated values)
+    \item Response dikirim dengan header \texttt{Content-Disposition: attachment}
+    \item Browser otomatis download file
+\end{enumerate}
+
+\textbf{Pertanyaan Lanjutan yang Mungkin:}
+\begin{itemize}
+    \item \textbf{"Bisa export Excel langsung?"} --- Bisa dengan library tambahan, tapi CSV lebih sederhana dan bisa dibuka di Excel.
+    \item \textbf{"Apakah ada limit data?"} --- Tidak ada limit, tapi file besar bisa lambat.
+    \item \textbf{"Format CSV seperti apa?"} --- ID,Arus,Status,Timestamp,Waktu. Setiap baris adalah satu data.
+\end{itemize}
+
+% =========================================
+\subsection{Pertanyaan Teknis Mendalam}
+% =========================================
+
+\subsubsection{P13: "Bagaimana menangani jika sensor offline?"}
+
+\textbf{Jawaban:}\\
+Ada mekanisme deteksi offline:
+\begin{enumerate}
+    \item Server menyimpan waktu terakhir sensor mengirim data (\texttt{lastSeen})
+    \item Setiap 2 detik, website cek \texttt{/api/sensor-status}
+    \item Jika selisih waktu > 5 menit (threshold), status = offline
+    \item Notifikasi Telegram dikirim sekali saat pertama kali offline
+    \item Saat sensor online lagi, notifikasi "kembali online" dikirim
+\end{enumerate}
+
+\textbf{Pertanyaan Lanjutan yang Mungkin:}
+\begin{itemize}
+    \item \textbf{"Kenapa 5 menit?"} --- Bisa dikonfigurasi via environment variable. 5 menit cukup untuk menghindari false alarm.
+    \item \textbf{"Bagaimana jika WiFi ESP32 putus sebentar?"} --- Jika kurang dari 5 menit, tidak dianggap offline.
+    \item \textbf{"Dimana data lastSeen disimpan?"} --- Di memory server (in-memory), bukan database.
+\end{itemize}
+
+% -----------------------------------------
+\subsubsection{P14: "Bagaimana menangani jika banyak user akses bersamaan?"}
+
+\textbf{Jawaban:}\\
+Next.js sudah dioptimasi untuk concurrent requests:
+\begin{itemize}
+    \item Setiap request diproses secara independen
+    \item PostgreSQL mendukung multiple connections
+    \item Prisma menggunakan connection pooling
+\end{itemize}
+
+\textbf{Pertanyaan Lanjutan yang Mungkin:}
+\begin{itemize}
+    \item \textbf{"Berapa maksimum user?"} --- Tergantung spesifikasi server. Laptop biasa bisa handle puluhan user concurrent.
+    \item \textbf{"Bagaimana jika ribuan user?"} --- Perlu load balancer dan multiple server.
+    \item \textbf{"Apa itu connection pooling?"} --- Teknik reuse koneksi database agar tidak buat koneksi baru setiap request.
+\end{itemize}
+
+\newpage

@@ -1,0 +1,881 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[indonesian]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{framed}
+
+% Page geometry
+\geometry{left=2.5cm, right=2.5cm, top=2.5cm, bottom=2.5cm}
+\setlength{\headheight}{14.5pt}
+
+% Colors
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+\definecolor{keywordcolor}{rgb}{0,0,0.8}
+\definecolor{stringcolor}{rgb}{0.6,0,0}
+
+% Code listing style for TypeScript/JavaScript
+\lstdefinestyle{typescript}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen}\itshape,
+    keywordstyle=\color{keywordcolor}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{stringcolor},
+    basicstyle=\ttfamily\small,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2,
+    morekeywords={const,let,async,await,function,return,if,else,switch,case,default,
+                  import,export,from,interface,type,extends,implements,class,
+                  useState,useEffect,useCallback,try,catch,finally,throw,new}
+}
+\lstset{style=typescript}
+
+% Header and footer
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Leak Sensor Monitor}
+\lhead{Penjelasan Kode Lengkap}
+\cfoot{\thepage}
+
+% Title formatting
+\titleformat{\section}{\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{1em}{}
+
+\begin{document}
+
+% ============================================
+% HALAMAN JUDUL
+% ============================================
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    
+    {\Huge\bfseries Penjelasan Kode Lengkap\\[0.5cm]}
+    {\LARGE\bfseries Leak Sensor Monitor\\[0.3cm]}
+    {\Large Memahami Setiap Baris Kode\\[1cm]}
+    {\large Panduan Detail untuk Pemula\\[2cm]}
+    
+    \vfill
+    
+    {\large \today}
+    
+    \vspace{2cm}
+\end{titlepage}
+
+% ============================================
+% DAFTAR ISI
+% ============================================
+\tableofcontents
+\newpage
+
+% ============================================
+% BAB 1: APA ITU REACT?
+% ============================================
+\section{Apa Itu React dan Mengapa Digunakan?}
+
+\subsection{Masalah dengan HTML Biasa}
+
+Bayangkan Anda membuat website dengan HTML biasa. Setiap kali data berubah, Anda harus mengubah \textbf{seluruh} halaman. Ini seperti menulis ulang buku setiap kali ada 1 kata yang berubah.
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Contoh Masalah:}\\
+Website menampilkan arus 0.012 A. Saat sensor mengirim data baru 0.015 A, dengan HTML biasa Anda harus me-refresh seluruh halaman. Dengan React, hanya \textbf{bagian angka} yang berubah.
+}}
+\end{center}
+
+\subsection{React: Solusi untuk Website Dinamis}
+
+\textbf{React} adalah library JavaScript yang memecah tampilan menjadi bagian-bagian kecil yang disebut \textbf{komponen}. Setiap komponen bisa diperbarui secara mandiri.
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Analogi LEGO:}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{HTML biasa} = Membuat patung dari tanah liat. Kalau mau ubah 1 bagian, harus ubah semuanya.
+    \item \textbf{React} = Membuat dari LEGO. Mau ubah 1 blok? Cabut yang lama, pasang yang baru. Bagian lain tidak terpengaruh.
+\end{itemize}
+}}
+\end{center}
+
+\subsection{Struktur Komponen di Aplikasi Kita}
+
+\begin{verbatim}
+SensorDashboard (Komponen Utama)
+|
++-- CurrentGauge (Gauge pembacaan saat ini)
+|
++-- MainChart (Grafik historis)
+|
++-- DataTable (Tabel data)
+    |
+    +-- Pagination (Navigasi halaman)
+\end{verbatim}
+
+Setiap komponen adalah file \texttt{.tsx} terpisah yang bisa digunakan ulang.
+
+\subsection{Konsep Penting dalam React}
+
+\subsubsection{1. State (Keadaan)}
+\textbf{State} adalah data yang bisa berubah-ubah. Saat state berubah, React otomatis memperbarui tampilan.
+
+\begin{lstlisting}[caption=Contoh State]
+// Membuat state bernama 'data' dengan nilai awal []
+const [data, setData] = useState([])
+
+// Mengubah nilai state
+setData(dataBaruDariServer)
+// React otomatis memperbarui tampilan!
+\end{lstlisting}
+
+\subsubsection{2. Props (Properti)}
+\textbf{Props} adalah data yang dikirim dari komponen induk ke komponen anak.
+
+\begin{lstlisting}[caption=Contoh Props]
+// Komponen induk mengirim data
+<CurrentGauge current={0.012} status="NORMAL" />
+
+// Komponen anak menerima data
+function CurrentGauge({ current, status }) {
+  return <div>{current} A - {status}</div>
+}
+\end{lstlisting}
+
+\subsubsection{3. useEffect (Efek Samping)}
+\textbf{useEffect} digunakan untuk menjalankan kode saat komponen dimuat atau saat data berubah.
+
+\begin{lstlisting}[caption=Contoh useEffect]
+useEffect(() => {
+  // Kode ini dijalankan saat komponen dimuat
+  ambilDataDariServer()
+  
+  // Jalankan ulang setiap 2 detik
+  const interval = setInterval(ambilDataDariServer, 2000)
+  
+  // Bersihkan interval saat komponen dihapus
+  return () => clearInterval(interval)
+}, [])
+\end{lstlisting}
+
+% ============================================
+% BAB 2: SENSOR DASHBOARD
+% ============================================
+\section{SensorDashboard.tsx - Komponen Utama}
+
+File ini adalah "otak" dari dashboard. Mari kita bedah bagian per bagian.
+
+\subsection{Bagian 1: Import (Baris 1-9)}
+
+\begin{lstlisting}[caption=Import Library dan Komponen]
+'use client'  // Menandai ini berjalan di browser
+
+import { useState, useEffect } from 'react'
+import Link from 'next/link'
+import { Activity, AlertTriangle, ... } from 'lucide-react'
+import CurrentGauge from './CurrentGauge'
+import DataTable from './DataTable'
+import MainChart from './MainChart'
+\end{lstlisting}
+
+\textbf{Penjelasan:}
+\begin{itemize}
+    \item \texttt{'use client'} --- Memberitahu Next.js bahwa komponen ini berjalan di browser, bukan di server
+    \item \texttt{useState, useEffect} --- Fungsi React untuk mengelola state dan efek
+    \item \texttt{Link} --- Komponen untuk membuat link antar halaman
+    \item \texttt{lucide-react} --- Library ikon (Activity, AlertTriangle, dll)
+    \item \texttt{CurrentGauge, DataTable, MainChart} --- Komponen buatan kita sendiri
+\end{itemize}
+
+\subsection{Bagian 2: Interface / Tipe Data (Baris 10-32)}
+
+\begin{lstlisting}[caption=Mendefinisikan Struktur Data]
+interface SensorData {
+  id: number          // Nomor urut: 1, 2, 3, ...
+  current: number     // Nilai arus: 0.012, 0.015, ...
+  status: string      // Status: "NORMAL", "WARNING", "DANGER"
+  timestamp: number   // Waktu dari ESP32
+  createdAt: string   // Waktu dari server
+}
+
+interface ApiResponse {
+  success: boolean
+  data: SensorData[]
+  pagination: { ... }
+  latestStatus: { ... }
+}
+\end{lstlisting}
+
+\textbf{Penjelasan:}\\
+Interface adalah "cetakan" yang menentukan struktur data. Ini seperti formulir yang harus diisi dengan format tertentu. TypeScript akan memberikan error jika data tidak sesuai format.
+
+\subsection{Bagian 3: State (Baris 35-44)}
+
+\begin{lstlisting}[caption=Mendeklarasikan State]
+export default function SensorDashboard() {
+  // State untuk menyimpan data sensor
+  const [data, setData] = useState<SensorData[]>([])
+  
+  // State untuk menandai sedang loading
+  const [loading, setLoading] = useState(true)
+  
+  // State untuk filter waktu yang dipilih
+  const [timeFilter, setTimeFilter] = useState('Semua Data')
+  
+  // State untuk data terbaru
+  const [latestStatus, setLatestStatus] = useState(null)
+  
+  // State untuk waktu update terakhir
+  const [lastUpdated, setLastUpdated] = useState(null)
+  
+  // State untuk animasi refresh
+  const [isRefreshing, setIsRefreshing] = useState(false)
+}
+\end{lstlisting}
+
+\textbf{Penjelasan setiap state:}
+\begin{longtable}{|l|p{8cm}|}
+\hline
+\textbf{State} & \textbf{Fungsi} \\
+\hline
+\endhead
+data & Menyimpan array data sensor dari database \\
+\hline
+loading & true = sedang mengambil data, false = selesai \\
+\hline
+timeFilter & Filter waktu: "Semua Data", "1 Jam", dll \\
+\hline
+latestStatus & Data pembacaan terakhir untuk gauge \\
+\hline
+lastUpdated & Waktu terakhir data diperbarui \\
+\hline
+isRefreshing & Animasi saat sedang refresh \\
+\hline
+\end{longtable}
+
+\subsection{Bagian 4: Mengambil Data dari Server (Baris 46-69)}
+
+\begin{lstlisting}[caption=Fungsi Fetch Data]
+useEffect(() => {
+  // Fungsi untuk mengambil data
+  const fetchData = async () => {
+    try {
+      setIsRefreshing(true)  // Mulai animasi
+      
+      // Kirim permintaan ke server
+      const response = await fetch('/api/sensor-data?limit=100')
+      
+      // Ubah response menjadi JSON
+      const result = await response.json()
+      
+      if (result.success) {
+        setData(result.data)           // Simpan data
+        setLatestStatus(result.latestStatus)  // Simpan data terbaru
+        setLastUpdated(new Date())     // Catat waktu update
+      }
+    } catch (error) {
+      console.error('Error:', error)
+    } finally {
+      setLoading(false)
+      setIsRefreshing(false)  // Selesai animasi
+    }
+  }
+
+  fetchData()  // Jalankan sekali saat komponen dimuat
+  
+  // Jalankan ulang setiap 2 detik (2000 ms)
+  const interval = setInterval(fetchData, 2000)
+  
+  // Bersihkan interval saat komponen dihapus
+  return () => clearInterval(interval)
+}, [])
+\end{lstlisting}
+
+\textbf{Alur Logika:}
+\begin{enumerate}
+    \item Saat komponen dimuat, \texttt{useEffect} dijalankan
+    \item \texttt{fetchData()} dipanggil untuk mengambil data dari \texttt{/api/sensor-data}
+    \item Data disimpan ke state menggunakan \texttt{setData()}
+    \item \texttt{setInterval} memastikan \texttt{fetchData()} dijalankan setiap 2 detik
+    \item Saat komponen dihapus (misalnya pindah halaman), interval dibersihkan
+\end{enumerate}
+
+\subsection{Bagian 5: Fungsi untuk Menentukan Warna Status (Baris 71-94)}
+
+\begin{lstlisting}[caption=Konfigurasi Warna Status]
+const getStatusConfig = (status) => {
+  switch (status) {
+    case 'NORMAL':
+      return {
+        badge: 'bg-emerald-50 text-emerald-700 ...',
+        icon: CheckCircle2,  // Ikon centang hijau
+      }
+    case 'WARNING':
+      return {
+        badge: 'bg-amber-50 text-amber-700 ...',
+        icon: AlertTriangle,  // Ikon segitiga kuning
+      }
+    case 'DANGER':
+      return {
+        badge: 'bg-red-50 text-red-700 ...',
+        icon: XCircle,  // Ikon X merah
+      }
+    default:
+      return {
+        badge: 'bg-slate-50 text-slate-700 ...',
+        icon: Activity,
+      }
+  }
+}
+\end{lstlisting}
+
+\textbf{Penjelasan:}\\
+Fungsi ini mengembalikan konfigurasi warna dan ikon berdasarkan status. Warna menggunakan Tailwind CSS:
+\begin{itemize}
+    \item \texttt{bg-emerald-50} = Background hijau muda
+    \item \texttt{text-emerald-700} = Teks hijau tua
+\end{itemize}
+
+\subsection{Bagian 6: Filter Data Berdasarkan Waktu (Baris 96-123)}
+
+\begin{lstlisting}[caption=Logika Filter Waktu]
+const getFilteredData = () => {
+  // Jika "Semua Data" dipilih, kembalikan semua
+  if (timeFilter === 'Semua Data') {
+    return data
+  }
+
+  const now = new Date()
+  let filterDate = new Date()
+
+  // Tentukan batas waktu berdasarkan filter
+  switch (timeFilter) {
+    case '1 Jam Terakhir':
+      filterDate.setHours(now.getHours() - 1)
+      break
+    case '24 Jam Terakhir':
+      filterDate.setHours(now.getHours() - 24)
+      break
+    case '1 Minggu':
+      filterDate.setDate(now.getDate() - 7)
+      break
+  }
+
+  // Kembalikan hanya data yang lebih baru dari filterDate
+  return data.filter((item) => {
+    const itemDate = new Date(item.createdAt)
+    return itemDate >= filterDate
+  })
+}
+\end{lstlisting}
+
+\textbf{Alur Logika:}
+\begin{enumerate}
+    \item Cek filter yang dipilih user
+    \item Hitung tanggal batas (misalnya 24 jam lalu)
+    \item Filter array \texttt{data} --- hanya ambil yang lebih baru dari batas
+    \item Kembalikan hasil filter
+\end{enumerate}
+
+\subsection{Bagian 7: Menghitung Statistik (Baris 138-149)}
+
+\begin{lstlisting}[caption=Menghitung Rata-rata Min Max]
+const filteredData = getFilteredData()
+
+// Rata-rata
+const avgCurrent = filteredData.length > 0
+  ? (filteredData.reduce((sum, d) => sum + d.current, 0) 
+     / filteredData.length).toFixed(3)
+  : '0.000'
+
+// Maksimum
+const maxCurrent = filteredData.length > 0
+  ? Math.max(...filteredData.map(d => d.current)).toFixed(3)
+  : '0.000'
+
+// Minimum
+const minCurrent = filteredData.length > 0
+  ? Math.min(...filteredData.map(d => d.current)).toFixed(3)
+  : '0.000'
+\end{lstlisting}
+
+\textbf{Penjelasan:}
+\begin{itemize}
+    \item \texttt{reduce()} --- Menjumlahkan semua nilai current
+    \item \texttt{Math.max()} --- Mencari nilai terbesar
+    \item \texttt{Math.min()} --- Mencari nilai terkecil
+    \item \texttt{.toFixed(3)} --- Membulatkan ke 3 desimal
+\end{itemize}
+
+\subsection{Bagian 8: Render Tampilan (Baris 162-294)}
+
+\begin{lstlisting}[caption=Struktur JSX]
+return (
+  <div className="min-h-screen bg-gradient-to-br ...">
+    {/* Header */}
+    <header className="bg-white shadow-sm ...">
+      <h1>Leak Sensor Monitor</h1>
+      <Link href="/database">Database</Link>
+      <div className="...">Live</div>
+    </header>
+
+    <main className="...">
+      {/* Gauge */}
+      <CurrentGauge
+        current={latestStatus?.current || 0}
+        status={latestStatus?.status || 'N/A'}
+        maxValue={0.06}
+      />
+
+      {/* Grafik */}
+      <MainChart data={chartData} />
+
+      {/* Statistik Cards */}
+      <div>Rata-rata: {avgCurrent}</div>
+      <div>Maksimum: {maxCurrent}</div>
+      <div>Minimum: {minCurrent}</div>
+
+      {/* Tabel */}
+      <DataTable 
+        data={data} 
+        getStatusConfig={getStatusConfig} 
+      />
+    </main>
+  </div>
+)
+\end{lstlisting}
+
+\textbf{Penjelasan JSX:}\\
+JSX adalah cara menulis HTML di dalam JavaScript. Yang terlihat seperti HTML sebenarnya akan dikonversi menjadi JavaScript oleh compiler.
+
+% ============================================
+% BAB 3: CURRENT GAUGE
+% ============================================
+\section{CurrentGauge.tsx - Gauge Pembacaan Arus}
+
+\subsection{Struktur File}
+
+\begin{lstlisting}[caption=CurrentGauge.tsx Lengkap]
+import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts'
+
+interface CurrentGaugeProps {
+  current: number   // Nilai arus saat ini
+  status: string    // NORMAL, WARNING, DANGER
+  maxValue?: number // Nilai maksimum gauge (default 0.06)
+}
+
+export default function CurrentGauge({ 
+  current, 
+  status, 
+  maxValue = 0.06 
+}: CurrentGaugeProps) {
+  
+  // Hitung persentase (0-100)
+  const percentage = Math.min((current / maxValue) * 100, 100)
+
+  // Tentukan warna berdasarkan status
+  const getColor = () => {
+    switch (status) {
+      case 'NORMAL':
+        return { primary: '#10b981', light: '#d1fae5' }
+      case 'WARNING':
+        return { primary: '#f59e0b', light: '#fef3c7' }
+      case 'DANGER':
+        return { primary: '#ef4444', light: '#fee2e2' }
+      default:
+        return { primary: '#64748b', light: '#f1f5f9' }
+    }
+  }
+
+  const colors = getColor()
+
+  // Data untuk PieChart (gauge setengah lingkaran)
+  const data = [
+    { name: 'current', value: percentage },
+    { name: 'remaining', value: 100 - percentage },
+  ]
+
+  return (
+    <div className="...">
+      <ResponsiveContainer width="100%" height="100%">
+        <PieChart>
+          <Pie
+            data={data}
+            cx="50%"           // Pusat X
+            cy="75%"           // Pusat Y (lebih ke bawah)
+            startAngle={180}   // Mulai dari kiri
+            endAngle={0}       // Berakhir di kanan
+            innerRadius={80}   // Radius dalam (lubang)
+            outerRadius={120}  // Radius luar
+            dataKey="value"
+          >
+            <Cell fill={colors.primary} />  {/* Bagian terisi */}
+            <Cell fill={colors.light} />    {/* Bagian kosong */}
+          </Pie>
+        </PieChart>
+      </ResponsiveContainer>
+
+      {/* Nilai di tengah */}
+      <div className="absolute ...">
+        <p className="text-6xl font-bold">
+          {current.toFixed(3)}
+        </p>
+        <p>Ampere</p>
+      </div>
+
+      {/* Badge status */}
+      <div className="..." style={{ backgroundColor: colors.light }}>
+        {status}
+      </div>
+    </div>
+  )
+}
+\end{lstlisting}
+
+\subsection{Cara Kerja Gauge}
+
+Gauge sebenarnya adalah \textbf{Pie Chart} (diagram lingkaran) yang hanya menampilkan setengahnya:
+
+\begin{itemize}
+    \item \texttt{startAngle={180}} --- Mulai dari sisi kiri (180 derajat)
+    \item \texttt{endAngle={0}} --- Berakhir di sisi kanan (0 derajat)
+    \item \texttt{innerRadius} dan \texttt{outerRadius} --- Membuat "donut" (ada lubang di tengah)
+\end{itemize}
+
+Data dibagi menjadi 2 bagian:
+\begin{enumerate}
+    \item \textbf{Bagian terisi} --- Warna solid (hijau/kuning/merah)
+    \item \textbf{Bagian kosong} --- Warna pucat
+\end{enumerate}
+
+% ============================================
+% BAB 4: API ROUTE
+% ============================================
+\section{route.ts - Menerima Data dari ESP32}
+
+\subsection{Apa Itu API Route?}
+
+API Route adalah "pintu masuk" untuk menerima data dari luar. Saat ESP32 mengirim data, data tersebut masuk melalui API Route.
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Analogi:}\\
+API Route seperti \textbf{resepsionis} di hotel. Tamu (ESP32) datang dengan informasi (data sensor). Resepsionis menerima, memvalidasi, dan menyimpan informasi tersebut ke database.
+}}
+\end{center}
+
+\subsection{Fungsi POST - Menerima Data Baru}
+
+\begin{lstlisting}[caption=POST /api/sensor-data]
+export async function POST(request: NextRequest) {
+  try {
+    // 1. Baca data JSON dari request
+    const body = await request.json()
+
+    // 2. Validasi: pastikan data lengkap
+    if (!body.current || !body.status) {
+      return NextResponse.json(
+        { success: false, error: 'Data tidak lengkap' },
+        { status: 400 }
+      )
+    }
+
+    // 3. Ekstrak dan bersihkan data
+    const current = parseFloat(body.current)
+    const status = String(body.status).toUpperCase()
+    const timestamp = body.timestamp || Date.now()
+
+    // 4. Validasi status (harus valid)
+    const validStatuses = ['NORMAL', 'WARNING', 'DANGER']
+    if (!validStatuses.includes(status)) {
+      return NextResponse.json(
+        { success: false, error: 'Status tidak valid' },
+        { status: 400 }
+      )
+    }
+
+    // 5. Simpan ke database
+    const sensorData = await prisma.sensorData.create({
+      data: { current, status, timestamp }
+    })
+
+    // 6. Cek apakah sensor baru online
+    const { wasOffline } = updateSensorLastSeen()
+    if (wasOffline) {
+      sendTelegramNotification('Sensor kembali online!')
+    }
+
+    // 7. Kirim notifikasi jika WARNING/DANGER
+    if (status === 'WARNING' || status === 'DANGER') {
+      sendTelegramNotification(`ALERT: Status ${status}!`)
+    }
+
+    // 8. Kirim response sukses
+    return NextResponse.json({
+      success: true,
+      id: sensorData.id
+    })
+
+  } catch (error) {
+    return NextResponse.json(
+      { success: false, error: 'Server error' },
+      { status: 500 }
+    )
+  }
+}
+\end{lstlisting}
+
+\subsection{Alur Logika POST}
+
+\begin{enumerate}
+    \item ESP32 mengirim JSON: \texttt{\{current: 0.012, status: "NORMAL"\}}
+    \item Server membaca dan validasi data
+    \item Data disimpan ke PostgreSQL via Prisma
+    \item Cek apakah perlu kirim notifikasi Telegram
+    \item Kirim response ke ESP32: \texttt{\{success: true, id: 123\}}
+\end{enumerate}
+
+\subsection{Fungsi GET - Mengambil Data}
+
+\begin{lstlisting}[caption=GET /api/sensor-data]
+export async function GET(request: NextRequest) {
+  // Ambil parameter dari URL
+  const page = parseInt(searchParams.get('page') || '1')
+  const limit = parseInt(searchParams.get('limit') || '20')
+  const status = searchParams.get('status')
+
+  // Bangun query filter
+  const where = {}
+  if (status) {
+    where.status = status.toUpperCase()
+  }
+
+  // Hitung total data
+  const total = await prisma.sensorData.count({ where })
+
+  // Ambil data dengan pagination
+  const data = await prisma.sensorData.findMany({
+    where,
+    orderBy: { createdAt: 'desc' },
+    skip: (page - 1) * limit,
+    take: limit,
+  })
+
+  // Kirim response
+  return NextResponse.json({
+    success: true,
+    data: data,
+    pagination: { page, limit, total }
+  })
+}
+\end{lstlisting}
+
+% ============================================
+% BAB 5: TELEGRAM
+% ============================================
+\section{telegram.ts - Notifikasi Telegram}
+
+\subsection{Struktur File}
+
+\begin{lstlisting}[caption=telegram.ts Lengkap]
+// Ambil kredensial dari environment variable
+const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN
+const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID
+
+// Fungsi utama untuk mengirim pesan
+export async function sendTelegramNotification(message) {
+  // Jika tidak ada token, skip
+  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
+    console.log('Telegram tidak dikonfigurasi')
+    return false
+  }
+
+  try {
+    // URL API Telegram
+    const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`
+
+    // Kirim request ke Telegram
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: TELEGRAM_CHAT_ID,
+        text: message,
+        parse_mode: 'HTML',  // Mendukung format <b>bold</b>
+      }),
+    })
+
+    return response.ok
+  } catch (error) {
+    console.error('Telegram error:', error)
+    return false
+  }
+}
+
+// Format pesan untuk alert
+export function formatAlertMessage(current, status) {
+  if (status === 'DANGER') {
+    return `
+      BAHAYA! KEBOCORAN ARUS TINGGI!
+      Arus bocor: ${current.toFixed(3)} A
+      Status: DANGER
+      Segera periksa instalasi!
+    `
+  } else if (status === 'WARNING') {
+    return `
+      PERINGATAN: Arus Bocor Terdeteksi
+      Arus bocor: ${current.toFixed(3)} A
+      Status: WARNING
+    `
+  }
+  return ''
+}
+\end{lstlisting}
+
+\subsection{Cara Kerja Telegram Bot}
+
+\begin{enumerate}
+    \item Anda membuat bot di Telegram via @BotFather
+    \item BotFather memberikan \textbf{token} (password bot)
+    \item Token disimpan di file \texttt{.env}
+    \item Saat ada alert, aplikasi memanggil API Telegram
+    \item Telegram mengirim pesan ke chat Anda
+\end{enumerate}
+
+% ============================================
+% BAB 6: PRISMA
+% ============================================
+\section{Prisma - Menghubungkan ke Database}
+
+\subsection{Apa Itu Prisma?}
+
+Prisma adalah \textbf{ORM (Object-Relational Mapping)} --- jembatan antara kode JavaScript dan database SQL.
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Tanpa Prisma (SQL mentah):}\\[0.3cm]
+\texttt{INSERT INTO sensor\_data (current, status)}\\
+\texttt{VALUES (0.012, 'NORMAL')}\\[0.5cm]
+\textbf{Dengan Prisma (JavaScript):}\\[0.3cm]
+\texttt{prisma.sensorData.create(\{}\\
+\texttt{\ \ data: \{ current: 0.012, status: 'NORMAL' \}}\\
+\texttt{\})}
+}}
+\end{center}
+
+\subsection{File schema.prisma}
+
+\begin{lstlisting}[caption=prisma/schema.prisma]
+// Konfigurasi generator
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Konfigurasi database
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Model = Tabel di database
+model SensorData {
+  id        Int      @id @default(autoincrement())
+  current   Decimal  @db.Decimal(10, 6)
+  status    String   @db.VarChar(20)
+  timestamp BigInt
+  createdAt DateTime @default(now())
+  
+  @@index([status])    // Index untuk pencarian cepat
+  @@map("sensor_data") // Nama tabel di database
+}
+\end{lstlisting}
+
+\subsection{Operasi Database dengan Prisma}
+
+\begin{lstlisting}[caption=Contoh Operasi CRUD]
+// CREATE - Membuat data baru
+await prisma.sensorData.create({
+  data: { current: 0.012, status: 'NORMAL' }
+})
+
+// READ - Membaca data
+await prisma.sensorData.findMany({
+  where: { status: 'DANGER' },
+  orderBy: { createdAt: 'desc' },
+  take: 10
+})
+
+// COUNT - Menghitung jumlah
+await prisma.sensorData.count({
+  where: { status: 'NORMAL' }
+})
+
+// DELETE - Menghapus data
+await prisma.sensorData.delete({
+  where: { id: 123 }
+})
+\end{lstlisting}
+
+% ============================================
+% BAB 7: RINGKASAN
+% ============================================
+\section{Ringkasan Alur Kode}
+
+\subsection{Saat ESP32 Mengirim Data}
+
+\begin{enumerate}
+    \item ESP32 mengirim POST ke \texttt{/api/sensor-data}
+    \item \texttt{route.ts} menerima dan validasi data
+    \item Prisma menyimpan ke PostgreSQL
+    \item Jika DANGER/WARNING, \texttt{telegram.ts} mengirim notifikasi
+    \item Response dikembalikan ke ESP32
+\end{enumerate}
+
+\subsection{Saat User Membuka Website}
+
+\begin{enumerate}
+    \item Browser meminta halaman ke server
+    \item \texttt{SensorDashboard.tsx} di-render
+    \item \texttt{useEffect} memanggil \texttt{/api/sensor-data}
+    \item Data diterima dan disimpan ke state
+    \item React memperbarui tampilan
+    \item Setiap 2 detik, proses 3-5 diulang
+\end{enumerate}
+
+\subsection{Hubungan Antar File}
+
+\begin{verbatim}
+ESP32 
+  |
+  v
+route.ts (API) --> prisma.ts --> PostgreSQL
+  |                                   |
+  v                                   v
+telegram.ts                    SensorDashboard.tsx
+  |                                   |
+  v                            +------+------+
+Telegram Bot                   |      |      |
+                          Gauge   Chart   Table
+\end{verbatim}
+
+\end{document}

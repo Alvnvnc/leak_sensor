@@ -1,5 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import {
+  sendTelegramNotification,
+  formatSensorDataMessage,
+  formatConnectionMessage,
+  formatAlertMessage,
+} from '@/lib/telegram'
+import { updateSensorLastSeen, getSensorStatus } from '@/lib/sensor-status'
 
 /**
  * API Endpoint untuk menerima data dari ESP32
@@ -65,12 +72,33 @@ export async function POST(request: NextRequest) {
       },
     })
 
+    // Update sensor connection status
+    const { wasOffline } = updateSensorLastSeen()
+
+    // Send Telegram notifications (async, don't block response)
+    const now = new Date()
+
+    // 1. Notify if sensor came back online
+    if (wasOffline) {
+      sendTelegramNotification(formatConnectionMessage(true))
+        .catch(console.error)
+    }
+
+    // 2. Send alert for WARNING or DANGER status
+    if (status === 'WARNING' || status === 'DANGER') {
+      const alertMsg = formatAlertMessage(current, status)
+      if (alertMsg) {
+        sendTelegramNotification(alertMsg).catch(console.error)
+      }
+    }
+
     // Response sukses
     return NextResponse.json(
       {
         success: true,
         message: 'Data saved successfully',
         id: sensorData.id,
+        sensorStatus: getSensorStatus(),
       },
       { status: 200 }
     )
@@ -106,6 +134,8 @@ export async function POST(request: NextRequest) {
  * - limit: jumlah data per halaman (default: 20)
  * - status: filter berdasarkan status (NORMAL, WARNING, DANGER)
  * - date: filter berdasarkan tanggal (format: YYYY-MM-DD)
+ * - startDate: filter mulai tanggal (format: YYYY-MM-DD)
+ * - endDate: filter sampai tanggal (format: YYYY-MM-DD)
  * - days: filter berdasarkan hari terakhir (1, 7, 30)
  */
 export async function GET(request: NextRequest) {
@@ -115,6 +145,8 @@ export async function GET(request: NextRequest) {
     const limit = parseInt(searchParams.get('limit') || '20')
     const status = searchParams.get('status')
     const date = searchParams.get('date')
+    const startDateParam = searchParams.get('startDate')
+    const endDateParam = searchParams.get('endDate')
     const days = searchParams.get('days')
 
     // Validasi pagination
@@ -140,8 +172,20 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // Filter by date or days
-    if (date) {
+    // Filter by date range (startDate and endDate)
+    if (startDateParam || endDateParam) {
+      where.createdAt = {}
+      if (startDateParam) {
+        const startDate = new Date(startDateParam)
+        startDate.setHours(0, 0, 0, 0)
+        where.createdAt.gte = startDate
+      }
+      if (endDateParam) {
+        const endDate = new Date(endDateParam)
+        endDate.setHours(23, 59, 59, 999)
+        where.createdAt.lte = endDate
+      }
+    } else if (date) {
       // Filter by specific date
       const startDate = new Date(date)
       startDate.setHours(0, 0, 0, 0)
@@ -191,7 +235,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      data: data.map((item) => ({
+      data: data.map((item: typeof data[number]) => ({
         id: item.id,
         current: Number(item.current),
         status: item.status,
@@ -206,10 +250,10 @@ export async function GET(request: NextRequest) {
       },
       latestStatus: latestData
         ? {
-            status: latestData.status,
-            current: Number(latestData.current),
-            createdAt: latestData.createdAt.toISOString(),
-          }
+          status: latestData.status,
+          current: Number(latestData.current),
+          createdAt: latestData.createdAt.toISOString(),
+        }
         : null,
     })
   } catch (error: any) {

@@ -1,0 +1,582 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[indonesian]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{enumitem}
+
+% Page geometry
+\geometry{left=2.5cm, right=2.5cm, top=2.5cm, bottom=2.5cm}
+\setlength{\headheight}{14.5pt}
+
+% Colors
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+\definecolor{infobox}{rgb}{0.9,0.95,1.0}
+\definecolor{warningbox}{rgb}{1.0,0.95,0.85}
+
+% Code listing style
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{blue},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+\lstset{style=mystyle}
+
+% Header and footer
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Leak Sensor Monitor}
+\lhead{Panduan Lengkap}
+\cfoot{\thepage}
+
+% Title formatting
+\titleformat{\section}{\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{1em}{}
+
+\begin{document}
+
+% ============================================
+% HALAMAN JUDUL
+% ============================================
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    
+    {\Huge\bfseries Panduan Lengkap\\[0.5cm]}
+    {\LARGE\bfseries Leak Sensor Monitor\\[0.3cm]}
+    {\Large Sistem Monitoring Kebocoran Arus Listrik\\[1cm]}
+    {\large Untuk Pemula yang Ingin Memahami\\Cara Kerja Aplikasi Web\\[2cm]}
+    
+    \vfill
+    
+    {\large Domain: leaksensor.erplabdev.cloud\\[0.5cm]}
+    {\large \today}
+    
+    \vspace{2cm}
+\end{titlepage}
+
+% ============================================
+% DAFTAR ISI
+% ============================================
+\tableofcontents
+\newpage
+
+% ============================================
+% BAB 1: PENGANTAR UNTUK PEMULA
+% ============================================
+\section{Pengantar: Apa Itu Aplikasi Web?}
+
+Sebelum membahas tentang Leak Sensor Monitor, mari kita pahami dulu konsep-konsep dasar yang penting.
+
+\subsection{Apa Itu Website dan Aplikasi Web?}
+
+Bayangkan website seperti \textbf{buku digital} yang bisa diakses dari mana saja melalui browser (Chrome, Firefox, dll). Perbedaannya:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Website Biasa}: Seperti buku yang isinya tetap (statis). Contoh: Wikipedia, blog.
+    \item \textbf{Aplikasi Web}: Seperti buku yang bisa berubah-ubah isinya secara langsung (dinamis). Contoh: Facebook, Gmail, dan \textbf{Leak Sensor Monitor} kita.
+\end{itemize}
+
+Leak Sensor Monitor adalah \textbf{aplikasi web} karena datanya terus berubah setiap saat --- setiap kali sensor mengirim data baru, tampilan di website langsung berubah.
+
+\subsection{Apa Itu Server?}
+
+\textbf{Server} adalah komputer yang bertugas \textbf{melayani} permintaan. Kata "server" berasal dari bahasa Inggris yang berarti "pelayan".
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Analogi Restoran:}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Pelanggan} = Anda yang membuka website di browser
+    \item \textbf{Pelayan (Server)} = Komputer yang menyediakan website
+    \item \textbf{Menu} = Halaman website yang ditampilkan
+    \item \textbf{Dapur} = Database yang menyimpan data
+\end{itemize}
+}}
+\end{center}
+
+Saat Anda membuka \texttt{leaksensor.erplabdev.cloud}:
+\begin{enumerate}
+    \item Browser Anda mengirim permintaan ke server
+    \item Server mencari data yang diminta
+    \item Server mengirim halaman website ke browser Anda
+    \item Browser menampilkan hasilnya
+\end{enumerate}
+
+\subsection{Kenapa Laptop Harus Menyala 24 Jam?}
+
+Karena laptop Anda ADALAH server-nya!
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Ilustrasi:}\\
+Bayangkan toko yang buka 24 jam. Kalau toko tutup, pelanggan tidak bisa masuk. Sama halnya dengan server:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Laptop menyala} = Toko buka = Website bisa diakses
+    \item \textbf{Laptop mati} = Toko tutup = Website tidak bisa diakses
+\end{itemize}
+}}
+\end{center}
+
+Ada dua tugas utama yang dijalankan laptop Anda:
+\begin{enumerate}
+    \item \textbf{Menerima data dari sensor ESP32} --- Setiap beberapa detik, sensor mengirim data arus listrik ke laptop Anda
+    \item \textbf{Menampilkan website} --- Saat ada yang membuka website, laptop mengirim tampilan dashboard
+\end{enumerate}
+
+\textbf{Alternatif agar laptop tidak perlu menyala terus:}
+\begin{itemize}
+    \item Menggunakan \textbf{VPS (Virtual Private Server)} --- Komputer virtual yang disewa di internet, menyala 24/7
+    \item Menggunakan \textbf{Cloud Hosting} seperti Vercel, Railway, atau DigitalOcean
+\end{itemize}
+
+% ============================================
+% BAB 2: BAHASA PEMROGRAMAN
+% ============================================
+\section{Memahami Bahasa Pemrograman}
+
+\subsection{Apa Itu JavaScript?}
+
+\textbf{JavaScript} adalah bahasa pemrograman yang digunakan untuk membuat website menjadi interaktif. Tanpa JavaScript, website hanya bisa menampilkan teks dan gambar statis.
+
+Contoh yang dilakukan JavaScript di website kita:
+\begin{itemize}
+    \item Mengupdate grafik secara otomatis setiap 2 detik
+    \item Menampilkan animasi saat data di-refresh
+    \item Memproses klik tombol "Download CSV"
+\end{itemize}
+
+\subsection{Apa Itu TypeScript?}
+
+\textbf{TypeScript} adalah JavaScript dengan \textbf{fitur tambahan} untuk mencegah kesalahan.
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Analogi:}\\
+Bayangkan menulis dengan:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{JavaScript} = Menulis dengan pensil biasa. Cepat, tapi kalau salah sulit dicari.
+    \item \textbf{TypeScript} = Menulis dengan pensil yang bisa mendeteksi kesalahan ejaan otomatis. Lebih aman.
+\end{itemize}
+}}
+\end{center}
+
+\subsection{Kenapa File .tsx dan .ts, Bukan .js?}
+
+\begin{longtable}{|l|l|p{7cm}|}
+\hline
+\textbf{Ekstensi} & \textbf{Nama} & \textbf{Penjelasan} \\
+\hline
+\endhead
+.js & JavaScript & File JavaScript murni \\
+\hline
+.ts & TypeScript & JavaScript dengan pengecekan tipe data \\
+\hline
+.tsx & TypeScript + JSX & TypeScript untuk membuat tampilan (UI) \\
+\hline
+.jsx & JavaScript + JSX & JavaScript untuk membuat tampilan (UI) \\
+\hline
+\end{longtable}
+
+\textbf{Fakta penting:} Meskipun kita menulis dalam \texttt{.tsx/.ts}, komputer tidak bisa langsung menjalankannya. File-file ini harus \textbf{dikonversi} (di-compile) menjadi \texttt{.js} biasa sebelum bisa dijalankan. Proses ini dilakukan otomatis oleh Next.js.
+
+% ============================================
+% BAB 3: FRAMEWORK
+% ============================================
+\section{Apa Itu Framework?}
+
+\subsection{Definisi Framework}
+
+\textbf{Framework} adalah kumpulan kode siap pakai yang membantu programmer membuat aplikasi lebih cepat.
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Analogi Membangun Rumah:}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Tanpa framework} = Membuat batu bata sendiri dari awal, lalu menyusunnya satu per satu
+    \item \textbf{Dengan framework} = Membeli rumah prefabrikasi yang tinggal dirakit dan didekorasi sesuai selera
+\end{itemize}
+}}
+\end{center}
+
+\subsection{Next.js: Framework yang Kita Gunakan}
+
+Aplikasi Leak Sensor Monitor menggunakan \textbf{Next.js}, sebuah framework untuk membuat aplikasi web modern. Next.js menyediakan:
+
+\begin{enumerate}
+    \item \textbf{Sistem routing otomatis} --- Membuat halaman baru cukup dengan membuat file baru
+    \item \textbf{API routes} --- Tempat menerima data dari ESP32
+    \item \textbf{Optimasi performa} --- Website jadi cepat
+    \item \textbf{Hot reload} --- Saat mengubah kode, tampilan langsung berubah tanpa restart
+\end{enumerate}
+
+\subsection{Library Lain yang Digunakan}
+
+\begin{longtable}{|l|p{9cm}|}
+\hline
+\textbf{Library} & \textbf{Fungsi} \\
+\hline
+\endhead
+React & Membuat tampilan (UI) website dengan cara yang efisien \\
+\hline
+Recharts & Membuat grafik dan gauge yang cantik \\
+\hline
+Prisma & Menghubungkan aplikasi dengan database PostgreSQL \\
+\hline
+Tailwind CSS & Membuat tampilan menjadi cantik dengan mudah \\
+\hline
+Lucide Icons & Menyediakan ikon-ikon yang digunakan di website \\
+\hline
+\end{longtable}
+
+% ============================================
+% BAB 4: STRUKTUR FILE
+% ============================================
+\section{Kenapa File-nya Banyak Sekali?}
+
+\subsection{Penjelasan Umum}
+
+Saat Anda melihat folder project, mungkin Anda bertanya: "Kenapa ada ratusan file padahal yang saya ubah cuma beberapa?"
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Jawabannya:} Sebagian besar file adalah \textbf{library dan dependency} yang diunduh otomatis, bukan dibuat oleh Anda.
+}}
+\end{center}
+
+\subsection{Kategori File}
+
+\subsubsection{1. File yang TIDAK PERLU Disentuh (Otomatis)}
+
+\begin{longtable}{|l|p{8cm}|}
+\hline
+\textbf{Folder/File} & \textbf{Penjelasan} \\
+\hline
+\endhead
+node\_modules/ & Berisi semua library yang diunduh. Folder ini bisa berisi \textbf{ribuan file}. Jangan diubah! \\
+\hline
+.next/ & Hasil kompilasi Next.js. Dibuat otomatis saat menjalankan aplikasi. \\
+\hline
+package-lock.json & Daftar versi library yang terinstall. Dibuat otomatis. \\
+\hline
+next-env.d.ts & File konfigurasi TypeScript. Dibuat otomatis. \\
+\hline
+\end{longtable}
+
+\subsubsection{2. File Konfigurasi (Jarang Diubah)}
+
+\begin{longtable}{|l|p{8cm}|}
+\hline
+\textbf{File} & \textbf{Penjelasan} \\
+\hline
+\endhead
+package.json & Daftar library yang dibutuhkan dan perintah untuk menjalankan aplikasi \\
+\hline
+tsconfig.json & Konfigurasi TypeScript \\
+\hline
+next.config.js & Konfigurasi Next.js \\
+\hline
+docker-compose.yml & Konfigurasi Docker (untuk menjalankan dalam container) \\
+\hline
+Dockerfile & Instruksi membangun Docker image \\
+\hline
+prisma/schema.prisma & Struktur database \\
+\hline
+.env & Variabel rahasia (password database, token Telegram) \\
+\hline
+\end{longtable}
+
+\subsubsection{3. File yang SERING Diubah (Kode Utama)}
+
+\begin{longtable}{|l|p{8cm}|}
+\hline
+\textbf{File} & \textbf{Penjelasan} \\
+\hline
+\endhead
+app/page.tsx & Halaman utama website \\
+\hline
+app/components/*.tsx & Komponen-komponen tampilan (gauge, grafik, tabel) \\
+\hline
+app/api/*/route.ts & API untuk menerima dan mengirim data \\
+\hline
+lib/*.ts & Fungsi-fungsi pembantu (Telegram, status sensor) \\
+\hline
+app/globals.css & Styling/tampilan global \\
+\hline
+\end{longtable}
+
+\subsection{Struktur Folder Utama}
+
+\begin{verbatim}
+leak-sensor/website/
++-- app/                    <- KODE UTAMA (sering diubah)
+|   +-- api/                <- Endpoint untuk ESP32
+|   +-- components/         <- Bagian-bagian tampilan
+|   +-- database/           <- Halaman database
+|   +-- page.tsx            <- Halaman utama
+|   +-- layout.tsx          <- Template halaman
+|   +-- globals.css         <- Style CSS
++-- lib/                    <- FUNGSI PEMBANTU
+|   +-- prisma.ts           <- Koneksi database
+|   +-- telegram.ts         <- Kirim notifikasi Telegram
+|   +-- sensor-status.ts    <- Cek status sensor
++-- prisma/                 <- KONFIGURASI DATABASE
+|   +-- schema.prisma       <- Struktur tabel
++-- node_modules/           <- JANGAN DIUBAH (library)
++-- .next/                  <- JANGAN DIUBAH (hasil build)
++-- .env                    <- RAHASIA (password, token)
++-- config.yml              <- KONFIGURASI CLOUDFLARE
++-- package.json            <- DAFTAR DEPENDENCY
++-- docker-compose.yml      <- KONFIGURASI DOCKER
+\end{verbatim}
+
+% ============================================
+% BAB 5: FILE PENTING YANG PERLU DIPAHAMI
+% ============================================
+\section{File-File Penting yang Perlu Dipahami}
+
+\subsection{1. app/components/SensorDashboard.tsx}
+\textbf{Fungsi:} Komponen utama yang menampilkan seluruh dashboard.
+
+\textbf{Yang dilakukan file ini:}
+\begin{itemize}
+    \item Mengambil data dari server setiap 2 detik
+    \item Menampilkan gauge pembacaan arus saat ini
+    \item Menampilkan grafik historis
+    \item Menghitung statistik (rata-rata, maksimum, minimum)
+    \item Menampilkan tabel riwayat pembacaan
+\end{itemize}
+
+\subsection{2. app/api/sensor-data/route.ts}
+\textbf{Fungsi:} Menerima data dari ESP32 dan menyimpan ke database.
+
+\textbf{Yang dilakukan file ini:}
+\begin{itemize}
+    \item Menerima data JSON dari ESP32 (current, status, timestamp)
+    \item Validasi data (pastikan formatnya benar)
+    \item Simpan ke database PostgreSQL
+    \item Kirim notifikasi Telegram jika status WARNING atau DANGER
+\end{itemize}
+
+\subsection{3. lib/telegram.ts}
+\textbf{Fungsi:} Mengirim notifikasi ke Telegram.
+
+\textbf{Yang dilakukan file ini:}
+\begin{itemize}
+    \item Mengirim pesan ke Telegram bot Anda
+    \item Format pesan untuk data sensor
+    \item Format pesan untuk alert kebocoran
+    \item Format pesan untuk status online/offline
+\end{itemize}
+
+\subsection{4. prisma/schema.prisma}
+\textbf{Fungsi:} Mendefinisikan struktur database.
+
+\textbf{Isi file ini:}
+\begin{lstlisting}
+model SensorData {
+  id        Int      // Nomor urut (1, 2, 3, ...)
+  current   Decimal  // Nilai arus (contoh: 0.012345)
+  status    String   // NORMAL, WARNING, atau DANGER
+  timestamp BigInt   // Waktu dari ESP32
+  createdAt DateTime // Waktu data diterima server
+}
+\end{lstlisting}
+
+\subsection{5. .env (Environment Variables)}
+\textbf{Fungsi:} Menyimpan informasi rahasia.
+
+\textbf{Isi file ini:}
+\begin{itemize}
+    \item \texttt{DATABASE\_URL} --- Alamat dan password database
+    \item \texttt{TELEGRAM\_BOT\_TOKEN} --- Token bot Telegram Anda
+    \item \texttt{TELEGRAM\_CHAT\_ID} --- ID chat Telegram untuk notifikasi
+\end{itemize}
+
+\textbf{PENTING:} Jangan pernah share file ini ke orang lain atau upload ke GitHub!
+
+% ============================================
+% BAB 6: DOMAIN DAN CLOUDFLARE TUNNEL
+% ============================================
+\section{Mengapa Menggunakan Domain leaksensor.erplabdev.cloud?}
+
+\subsection{Apa Itu Domain?}
+
+\textbf{Domain} adalah alamat yang mudah diingat untuk mengakses website. Tanpa domain, Anda harus mengingat alamat IP seperti \texttt{192.168.1.100:3000}.
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Analogi:}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{IP Address} = Koordinat GPS rumah (contoh: -6.175110, 106.865036)
+    \item \textbf{Domain} = Alamat rumah (contoh: Jl. Sudirman No. 1, Jakarta)
+\end{itemize}
+Mana yang lebih mudah diingat? Tentu alamat, bukan koordinat GPS!
+}}
+\end{center}
+
+\subsection{Struktur Domain Anda}
+
+Domain \texttt{leaksensor.erplabdev.cloud} terdiri dari:
+
+\begin{itemize}
+    \item \texttt{leaksensor} --- Subdomain (nama khusus untuk project ini)
+    \item \texttt{erplabdev} --- Nama domain utama
+    \item \texttt{cloud} --- TLD (Top-Level Domain)
+\end{itemize}
+
+\subsection{Apa Itu Cloudflare Tunnel?}
+
+Laptop Anda berada di dalam jaringan rumah/kampus yang biasanya \textbf{tidak bisa diakses dari luar}. Cloudflare Tunnel adalah solusinya.
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Analogi:}\\
+Bayangkan rumah Anda di dalam kompleks perumahan dengan satpam. Tamu tidak bisa masuk langsung. Cloudflare Tunnel seperti \textbf{pintu rahasia} yang menghubungkan rumah Anda langsung ke jalan utama, sehingga tamu bisa berkunjung tanpa perlu izin satpam.
+}}
+\end{center}
+
+\textbf{Cara kerjanya:}
+\begin{enumerate}
+    \item Laptop Anda menjalankan program \texttt{cloudflared}
+    \item Program ini membuat "terowongan" ke server Cloudflare
+    \item Saat ada yang mengakses \texttt{leaksensor.erplabdev.cloud}, Cloudflare mengirimkan permintaan melalui terowongan ke laptop Anda
+    \item Laptop Anda memproses dan mengirim balik hasilnya
+\end{enumerate}
+
+\subsection{File Konfigurasi Tunnel}
+
+File \texttt{config.yml} berisi konfigurasi tunnel:
+
+\begin{lstlisting}[language=bash]
+tunnel: 93bddae5-2703-4f1a-bcf2-369b9b4664a1
+credentials-file: /home/alvn/.cloudflared/...
+
+ingress:
+  - hostname: leaksensor.erplabdev.cloud
+    service: http://localhost:6250
+  - service: http_status:404
+\end{lstlisting}
+
+\textbf{Penjelasan:}
+\begin{itemize}
+    \item \texttt{tunnel} --- ID unik tunnel Anda
+    \item \texttt{hostname} --- Domain yang digunakan
+    \item \texttt{service: http://localhost:6250} --- Mengarahkan ke aplikasi di port 6250
+\end{itemize}
+
+% ============================================
+% BAB 7: ALUR KERJA SISTEM
+% ============================================
+\section{Bagaimana Sistem Bekerja}
+
+\subsection{Alur Data dari Sensor ke Website}
+
+\begin{enumerate}
+    \item \textbf{Sensor ESP32} membaca arus listrik
+    \item \textbf{ESP32} mengirim data ke \texttt{leaksensor.erplabdev.cloud/api/sensor-data}
+    \item \textbf{Cloudflare} meneruskan ke laptop Anda melalui tunnel
+    \item \textbf{Aplikasi Next.js} menerima data dan menyimpan ke database
+    \item \textbf{Jika status WARNING/DANGER}, kirim notifikasi Telegram
+    \item \textbf{Website} mengambil data dari database setiap 2 detik
+    \item \textbf{Tampilan} diperbarui secara real-time
+\end{enumerate}
+
+\subsection{Komponen yang Berjalan di Laptop}
+
+Saat sistem aktif, ada beberapa program yang berjalan:
+
+\begin{longtable}{|l|p{8cm}|}
+\hline
+\textbf{Program} & \textbf{Fungsi} \\
+\hline
+\endhead
+npm run dev / Docker & Menjalankan aplikasi Next.js (port 6250) \\
+\hline
+PostgreSQL & Database untuk menyimpan data sensor \\
+\hline
+cloudflared & Membuat tunnel ke Cloudflare \\
+\hline
+\end{longtable}
+
+\subsection{Apa yang Terjadi Jika Laptop Mati?}
+
+\begin{itemize}
+    \item Website tidak bisa diakses (\textbf{connection timeout})
+    \item ESP32 tidak bisa mengirim data (\textbf{data hilang})
+    \item Notifikasi Telegram tidak terkirim
+    \item Setelah laptop menyala lagi, sistem kembali normal
+\end{itemize}
+
+% ============================================
+% BAB 8: RINGKASAN
+% ============================================
+\section{Ringkasan}
+
+\subsection{Konsep-Konsep Penting}
+
+\begin{longtable}{|l|p{9cm}|}
+\hline
+\textbf{Istilah} & \textbf{Penjelasan Sederhana} \\
+\hline
+\endhead
+Server & Komputer yang melayani permintaan (laptop Anda) \\
+\hline
+Framework & Kumpulan kode siap pakai untuk mempercepat pembuatan aplikasi \\
+\hline
+TypeScript & JavaScript dengan pengecekan kesalahan otomatis \\
+\hline
+Database & Tempat menyimpan data secara terstruktur \\
+\hline
+API & Pintu masuk untuk mengirim/menerima data \\
+\hline
+Domain & Alamat website yang mudah diingat \\
+\hline
+Tunnel & Terowongan untuk mengakses laptop dari internet \\
+\hline
+\end{longtable}
+
+\subsection{File yang Perlu Diperhatikan}
+
+\begin{enumerate}
+    \item \texttt{app/components/*.tsx} --- Ubah untuk mengubah tampilan
+    \item \texttt{app/api/sensor-data/route.ts} --- Ubah untuk mengubah cara memproses data
+    \item \texttt{lib/telegram.ts} --- Ubah untuk mengubah format notifikasi
+    \item \texttt{.env} --- Ubah untuk mengganti password/token
+    \item \texttt{prisma/schema.prisma} --- Ubah untuk mengubah struktur database
+\end{enumerate}
+
+\subsection{File yang TIDAK Boleh Diubah}
+
+\begin{itemize}
+    \item \texttt{node\_modules/} --- Ribuan file library
+    \item \texttt{.next/} --- Hasil kompilasi
+    \item \texttt{package-lock.json} --- Daftar versi library
+\end{itemize}
+
+\end{document}

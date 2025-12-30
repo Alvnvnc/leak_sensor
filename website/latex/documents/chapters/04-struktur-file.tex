@@ -1,0 +1,101 @@
+% ============================================
+% BAB 4: STRUKTUR FILE
+% ============================================
+\section{Kenapa File-nya Banyak Sekali?}
+
+\subsection{Penjelasan Umum}
+
+Saat Anda melihat folder project, mungkin Anda bertanya: "Kenapa ada ratusan file padahal yang saya ubah cuma beberapa?"
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Jawabannya:} Sebagian besar file adalah \textbf{library dan dependency} yang diunduh otomatis, bukan dibuat oleh Anda.
+}}
+\end{center}
+
+\subsection{Kategori File}
+
+\subsubsection{File yang TIDAK PERLU Disentuh (Otomatis)}
+
+\begin{longtable}{|l|p{8cm}|}
+\hline
+\textbf{Folder/File} & \textbf{Penjelasan} \\
+\hline
+\endhead
+node\_modules/ & Berisi semua library yang diunduh. Folder ini bisa berisi \textbf{ribuan file}. Jangan diubah! \\
+\hline
+.next/ & Hasil kompilasi Next.js. Dibuat otomatis saat menjalankan aplikasi. \\
+\hline
+package-lock.json & Daftar versi library yang terinstall. Dibuat otomatis. \\
+\hline
+next-env.d.ts & File konfigurasi TypeScript. Dibuat otomatis. \\
+\hline
+\end{longtable}
+
+\subsubsection{File Konfigurasi (Jarang Diubah)}
+
+\begin{longtable}{|l|p{8cm}|}
+\hline
+\textbf{File} & \textbf{Penjelasan} \\
+\hline
+\endhead
+package.json & Daftar library yang dibutuhkan dan perintah untuk menjalankan aplikasi \\
+\hline
+tsconfig.json & Konfigurasi TypeScript \\
+\hline
+next.config.js & Konfigurasi Next.js \\
+\hline
+docker-compose.yml & Konfigurasi Docker (untuk menjalankan dalam container) \\
+\hline
+Dockerfile & Instruksi membangun Docker image \\
+\hline
+prisma/schema.prisma & Struktur database \\
+\hline
+.env & Variabel rahasia (password database, token Telegram) \\
+\hline
+\end{longtable}
+
+\subsubsection{File yang SERING Diubah (Kode Utama)}
+
+\begin{longtable}{|l|p{8cm}|}
+\hline
+\textbf{File} & \textbf{Penjelasan} \\
+\hline
+\endhead
+app/page.tsx & Halaman utama website \\
+\hline
+app/components/*.tsx & Komponen-komponen tampilan (gauge, grafik, tabel) \\
+\hline
+app/api/*/route.ts & API untuk menerima dan mengirim data \\
+\hline
+lib/*.ts & Fungsi-fungsi pembantu (Telegram, status sensor) \\
+\hline
+app/globals.css & Styling/tampilan global \\
+\hline
+\end{longtable}
+
+\subsection{Struktur Folder Utama}
+
+\begin{verbatim}
+leak-sensor/website/
++-- app/                    <- KODE UTAMA (sering diubah)
+|   +-- api/                <- Endpoint untuk ESP32
+|   +-- components/         <- Bagian-bagian tampilan
+|   +-- database/           <- Halaman database
+|   +-- page.tsx            <- Halaman utama
+|   +-- layout.tsx          <- Template halaman
+|   +-- globals.css         <- Style CSS
++-- lib/                    <- FUNGSI PEMBANTU
+|   +-- prisma.ts           <- Koneksi database
+|   +-- telegram.ts         <- Kirim notifikasi Telegram
+|   +-- sensor-status.ts    <- Cek status sensor
++-- prisma/                 <- KONFIGURASI DATABASE
+|   +-- schema.prisma       <- Struktur tabel
++-- node_modules/           <- JANGAN DIUBAH (library)
++-- .next/                  <- JANGAN DIUBAH (hasil build)
++-- .env                    <- RAHASIA (password, token)
++-- config.yml              <- KONFIGURASI CLOUDFLARE
++-- package.json            <- DAFTAR DEPENDENCY
+\end{verbatim}
+
+\newpage

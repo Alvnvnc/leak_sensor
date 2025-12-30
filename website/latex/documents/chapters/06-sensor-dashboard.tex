@@ -1,0 +1,575 @@
+% ============================================
+% BAB 6: SENSOR DASHBOARD - PENJELASAN LENGKAP
+% ============================================
+\section{SensorDashboard.tsx - Jantung Aplikasi}
+
+File \texttt{SensorDashboard.tsx} adalah \textbf{komponen utama} yang menampilkan seluruh dashboard. Bayangkan file ini sebagai "konduktor orkestra" yang mengatur semua bagian tampilan.
+
+\subsection{Gambaran Besar: Apa yang Dilakukan File Ini?}
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Cerita Singkat:}\\
+Bayangkan Anda adalah seorang manajer toko yang memantau penjualan real-time. Setiap 2 detik, Anda:
+\begin{enumerate}[leftmargin=*]
+    \item Meminta laporan terbaru dari gudang (fetch data)
+    \item Menghitung total, rata-rata, maksimum penjualan (statistik)
+    \item Memperbarui layar monitor Anda (update tampilan)
+\end{enumerate}
+SensorDashboard melakukan hal yang sama, tapi untuk data sensor listrik!
+}}
+\end{center}
+
+\subsection{Struktur File: 297 Baris Dibagi Menjadi Bagian}
+
+\begin{verbatim}
+SensorDashboard.tsx (297 baris)
+|
++-- [Baris 1-9]    Import: Memasukkan library yang dibutuhkan
+|
++-- [Baris 10-32]  Interface: Mendefinisikan struktur data
+|
++-- [Baris 34-44]  State: Variabel yang bisa berubah
+|
++-- [Baris 46-69]  useEffect: Mengambil data setiap 2 detik
+|
++-- [Baris 71-94]  getStatusConfig: Warna berdasarkan status
+|
++-- [Baris 96-123] getFilteredData: Filter waktu
+|
++-- [Baris 125-149] Perhitungan: Rata-rata, max, min
+|
++-- [Baris 151-160] Loading: Tampilan saat loading
+|
++-- [Baris 162-294] Return: Tampilan utama (JSX)
+\end{verbatim}
+
+% =========================================
+\subsection{BAGIAN 1: Import - Mengundang Para Ahli}
+% =========================================
+
+\begin{lstlisting}[caption=Baris 1-9: Import]
+'use client'
+
+import { useState, useEffect } from 'react'
+import Link from 'next/link'
+import { Activity, AlertTriangle, CheckCircle2, XCircle, 
+         TrendingUp, BarChart3, Zap, Database } from 'lucide-react'
+import CurrentGauge from './CurrentGauge'
+import DataTable from './DataTable'
+import MainChart from './MainChart'
+\end{lstlisting}
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Analogi:}\\
+Import seperti mengundang ahli ke proyek Anda:
+\begin{itemize}[leftmargin=*]
+    \item \texttt{useState, useEffect} = Manajer data dan jadwal
+    \item \texttt{Link} = Pemandu yang tahu jalan antar halaman
+    \item \texttt{lucide-react} = Desainer ikon
+    \item \texttt{CurrentGauge, DataTable, MainChart} = Tim spesialis tampilan
+\end{itemize}
+}}
+\end{center}
+
+\textbf{Penjelasan baris per baris:}
+\begin{longtable}{|l|p{8cm}|}
+\hline
+\textbf{Kode} & \textbf{Penjelasan} \\
+\hline
+\endhead
+\texttt{'use client'} & Menandakan kode ini berjalan di browser pengguna, bukan di server \\
+\hline
+\texttt{useState} & Fungsi React untuk menyimpan data yang bisa berubah \\
+\hline
+\texttt{useEffect} & Fungsi React untuk menjalankan kode otomatis (seperti alarm) \\
+\hline
+\texttt{Link} & Komponen Next.js untuk berpindah halaman tanpa reload \\
+\hline
+\texttt{lucide-react} & Library ikon. Activity adalah ikon gelombang, Zap adalah ikon petir \\
+\hline
+\texttt{CurrentGauge} & Komponen gauge setengah lingkaran buatan kita \\
+\hline
+\end{longtable}
+
+% =========================================
+\subsection{BAGIAN 2: Interface - Cetakan Data}
+% =========================================
+
+\begin{lstlisting}[caption=Baris 10-32: Interface]
+interface SensorData {
+  id: number          
+  current: number     
+  status: string      
+  timestamp: number   
+  createdAt: string   
+}
+
+interface ApiResponse {
+  success: boolean
+  data: SensorData[]
+  pagination: {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+  }
+  latestStatus: {
+    status: string
+    current: number
+    createdAt: string
+  } | null
+}
+\end{lstlisting}
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Analogi Formulir:}\\
+Interface seperti formulir yang harus diisi dengan benar:
+\begin{itemize}[leftmargin=*]
+    \item Kolom "Nama" harus diisi teks, bukan angka
+    \item Kolom "Umur" harus diisi angka, bukan teks
+\end{itemize}
+Jika salah isi, TypeScript akan menolak (error). Ini mencegah bug!
+}}
+\end{center}
+
+\textbf{Struktur SensorData:}
+\begin{verbatim}
+Contoh data yang valid:
+{
+  id: 1,
+  current: 0.012345,
+  status: "NORMAL",
+  timestamp: 1703836800000,
+  createdAt: "2024-12-29T10:00:00Z"
+}
+\end{verbatim}
+
+% =========================================
+\subsection{BAGIAN 3: State - Kotak Penyimpanan}
+% =========================================
+
+\begin{lstlisting}[caption=Baris 34-44: Deklarasi State]
+export default function SensorDashboard() {
+  const [data, setData] = useState<SensorData[]>([])
+  const [loading, setLoading] = useState(true)
+  const [timeFilter, setTimeFilter] = useState<string>('Semua Data')
+  const [latestStatus, setLatestStatus] = useState<{
+    status: string
+    current: number
+    createdAt: string
+  } | null>(null)
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
+  const [isRefreshing, setIsRefreshing] = useState(false)
+\end{lstlisting}
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Analogi Kotak Penyimpanan:}\\
+State seperti kotak berlabel di gudang:
+\begin{itemize}[leftmargin=*]
+    \item Kotak \texttt{data} = Berisi semua data sensor
+    \item Kotak \texttt{loading} = Berisi status "masih loading atau sudah selesai?"
+    \item Kotak \texttt{timeFilter} = Berisi filter waktu yang dipilih user
+\end{itemize}
+Saat isi kotak berubah, React otomatis memperbarui tampilan!
+}}
+\end{center}
+
+\textbf{Penjelasan setiap state:}
+
+\begin{longtable}{|l|l|p{6cm}|}
+\hline
+\textbf{State} & \textbf{Tipe} & \textbf{Fungsi} \\
+\hline
+\endhead
+data & SensorData[] & Array berisi semua data sensor dari database. [] artinya array kosong saat awal \\
+\hline
+loading & boolean & true = sedang loading, false = selesai. Awalnya true karena belum ada data \\
+\hline
+timeFilter & string & Filter yang dipilih: "Semua Data", "1 Jam Terakhir", dll \\
+\hline
+latestStatus & object/null & Data pembacaan TERAKHIR untuk ditampilkan di gauge \\
+\hline
+lastUpdated & Date/null & Waktu terakhir data diperbarui, untuk ditampilkan "Terakhir update: 10:05:32" \\
+\hline
+isRefreshing & boolean & true = sedang refresh animasi, false = diam \\
+\hline
+\end{longtable}
+
+\textbf{Cara kerja useState:}
+\begin{lstlisting}[caption=Pola useState]
+// Membuat state
+const [namaState, setNamaState] = useState(nilaiAwal)
+
+// Membaca nilai
+console.log(namaState)  // Output: nilaiAwal
+
+// Mengubah nilai
+setNamaState(nilaiBaru)  // React akan re-render!
+\end{lstlisting}
+
+% =========================================
+\subsection{BAGIAN 4: useEffect - Alarm Otomatis}
+% =========================================
+
+Ini adalah bagian PALING PENTING! Di sinilah data diambil dari server.
+
+\begin{lstlisting}[caption=Baris 46-69: useEffect untuk Fetch Data]
+useEffect(() => {
+  const fetchData = async () => {
+    try {
+      setIsRefreshing(true)  // Mulai animasi loading
+      
+      // Kirim permintaan ke server
+      const response = await fetch('/api/sensor-data?limit=100')
+      
+      // Ubah response menjadi objek JavaScript
+      const result: ApiResponse = await response.json()
+
+      if (result.success) {
+        setData(result.data)             // Simpan data
+        setLatestStatus(result.latestStatus)  // Simpan status terbaru
+        setLastUpdated(new Date())       // Catat waktu update
+      }
+    } catch (error) {
+      console.error('Error fetching data:', error)
+    } finally {
+      setLoading(false)          // Selesai loading
+      setTimeout(() => setIsRefreshing(false), 300)  // Matikan animasi
+    }
+  }
+
+  fetchData()  // Jalankan sekali saat komponen muncul
+  
+  // Jalankan fetchData setiap 2 detik
+  const interval = setInterval(fetchData, 2000)
+  
+  // Bersihkan interval saat komponen dihapus
+  return () => clearInterval(interval)
+}, [])  // [] artinya hanya jalan sekali saat pertama kali
+\end{lstlisting}
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Cerita Ilustrasi:}\\
+Bayangkan Anda memiliki asisten yang tugasnya:
+\begin{enumerate}[leftmargin=*]
+    \item Saat Anda pertama kali masuk kantor, dia langsung ambil laporan
+    \item Setelah itu, dia pasang alarm untuk ambil laporan setiap 2 detik
+    \item Saat Anda pulang (komponen dihapus), dia matikan alarm
+\end{enumerate}
+Itulah yang dilakukan \texttt{useEffect}!
+}}
+\end{center}
+
+\textbf{Alur Langkah demi Langkah:}
+
+\begin{enumerate}
+    \item \textbf{Komponen dimuat} (user buka halaman)
+    \item \texttt{useEffect} dijalankan
+    \item \texttt{fetchData()} dipanggil:
+    \begin{enumerate}
+        \item Set \texttt{isRefreshing = true} (animasi muncul)
+        \item Kirim request ke \texttt{/api/sensor-data?limit=100}
+        \item Tunggu response dari server
+        \item Parse JSON dari response
+        \item Jika sukses:
+        \begin{itemize}
+            \item Simpan data ke state \texttt{data}
+            \item Simpan status terbaru ke \texttt{latestStatus}
+            \item Catat waktu sekarang ke \texttt{lastUpdated}
+        \end{itemize}
+        \item Set \texttt{loading = false}
+        \item Set \texttt{isRefreshing = false} setelah 300ms
+    \end{enumerate}
+    \item \texttt{setInterval} dipasang untuk repeat setiap 2000ms
+    \item \textbf{Setiap 2 detik}, langkah 3 diulang
+    \item \textbf{Saat user pindah halaman}, \texttt{clearInterval} membersihkan alarm
+\end{enumerate}
+
+\textbf{Diagram Alur:}
+\begin{verbatim}
+    [User buka halaman]
+           |
+           v
+    [useEffect dijalankan]
+           |
+           +---> [fetchData() pertama kali]
+           |            |
+           |            v
+           |     [Request ke /api/sensor-data]
+           |            |
+           |            v
+           |     [Response diterima]
+           |            |
+           |            v
+           |     [Update state: data, latestStatus]
+           |            |
+           |            v
+           |     [React re-render tampilan]
+           |
+           +---> [setInterval diaktifkan]
+                        |
+                        v
+                 [Setiap 2 detik]
+                        |
+                        v
+                 [fetchData() dijalankan lagi]
+                        |
+                        v
+                 [Loop terus sampai user pergi]
+\end{verbatim}
+
+% =========================================
+\subsection{BAGIAN 5: Menentukan Warna Status}
+% =========================================
+
+\begin{lstlisting}[caption=Baris 71-94: getStatusConfig]
+const getStatusConfig = (status: string) => {
+  switch (status) {
+    case 'NORMAL':
+      return {
+        badge: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+        icon: CheckCircle2,
+      }
+    case 'WARNING':
+      return {
+        badge: 'bg-amber-50 text-amber-700 border border-amber-200',
+        icon: AlertTriangle,
+      }
+    case 'DANGER':
+      return {
+        badge: 'bg-red-50 text-red-700 border border-red-200',
+        icon: XCircle,
+      }
+    default:
+      return {
+        badge: 'bg-slate-50 text-slate-700 border border-slate-200',
+        icon: Activity,
+      }
+  }
+}
+\end{lstlisting}
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Seperti Lampu Lalu Lintas:}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{NORMAL} = Hijau (aman, lanjutkan)
+    \item \textbf{WARNING} = Kuning (hati-hati, waspada)
+    \item \textbf{DANGER} = Merah (bahaya, berhenti!)
+\end{itemize}
+Fungsi ini mengembalikan warna dan ikon yang sesuai.
+}}
+\end{center}
+
+% =========================================
+\subsection{BAGIAN 6: Filter Data Berdasarkan Waktu}
+% =========================================
+
+\begin{lstlisting}[caption=Baris 96-123: getFilteredData]
+const getFilteredData = () => {
+  if (timeFilter === 'Semua Data') {
+    return data  // Kembalikan semua tanpa filter
+  }
+
+  const now = new Date()
+  let filterDate = new Date()
+
+  switch (timeFilter) {
+    case '1 Jam Terakhir':
+      filterDate.setHours(now.getHours() - 1)
+      break
+    case '24 Jam Terakhir':
+      filterDate.setHours(now.getHours() - 24)
+      break
+    case '1 Minggu':
+      filterDate.setDate(now.getDate() - 7)
+      break
+    default:
+      return data
+  }
+
+  // Filter: hanya ambil data yang lebih baru dari filterDate
+  return data.filter((item) => {
+    const itemDate = new Date(item.createdAt)
+    return itemDate >= filterDate
+  })
+}
+\end{lstlisting}
+
+\textbf{Contoh Ilustrasi:}
+\begin{verbatim}
+Sekarang: 29 Des 2024, 10:00
+
+Data yang ada:
+- ID 1: 28 Des 2024, 09:00 (kemarin)
+- ID 2: 29 Des 2024, 08:00 (hari ini, 2 jam lalu)
+- ID 3: 29 Des 2024, 09:30 (hari ini, 30 menit lalu)
+- ID 4: 29 Des 2024, 09:55 (hari ini, 5 menit lalu)
+
+Filter "1 Jam Terakhir" (dari 09:00):
+Hasil: ID 3, ID 4
+
+Filter "24 Jam Terakhir" (dari kemarin 10:00):
+Hasil: ID 2, ID 3, ID 4
+
+Filter "Semua Data":
+Hasil: ID 1, ID 2, ID 3, ID 4
+\end{verbatim}
+
+% =========================================
+\subsection{BAGIAN 7: Menghitung Statistik}
+% =========================================
+
+\begin{lstlisting}[caption=Baris 125-149: Perhitungan Statistik]
+const filteredData = getFilteredData()
+
+// Menghitung RATA-RATA
+const avgCurrent = filteredData.length > 0
+  ? (filteredData.reduce((sum, d) => sum + d.current, 0) 
+     / filteredData.length).toFixed(3)
+  : '0.000'
+
+// Mencari MAKSIMUM
+const maxCurrent = filteredData.length > 0
+  ? Math.max(...filteredData.map(d => d.current)).toFixed(3)
+  : '0.000'
+
+// Mencari MINIMUM
+const minCurrent = filteredData.length > 0
+  ? Math.min(...filteredData.map(d => d.current)).toFixed(3)
+  : '0.000'
+\end{lstlisting}
+
+\textbf{Penjelasan Fungsi JavaScript:}
+
+\begin{longtable}{|l|p{8cm}|}
+\hline
+\textbf{Fungsi} & \textbf{Penjelasan} \\
+\hline
+\endhead
+\texttt{.reduce()} & Menjumlahkan semua nilai dalam array \\
+\hline
+\texttt{.map()} & Mengubah setiap item array menjadi nilai baru \\
+\hline
+\texttt{Math.max()} & Mencari nilai terbesar \\
+\hline
+\texttt{Math.min()} & Mencari nilai terkecil \\
+\hline
+\texttt{...array} & Spread operator: membuka isi array \\
+\hline
+\texttt{.toFixed(3)} & Membulatkan ke 3 angka di belakang koma \\
+\hline
+\end{longtable}
+
+\textbf{Contoh Perhitungan:}
+\begin{verbatim}
+Data: [0.012, 0.015, 0.010, 0.018]
+
+Rata-rata:
+reduce: 0.012 + 0.015 + 0.010 + 0.018 = 0.055
+0.055 / 4 = 0.01375
+toFixed(3) = "0.014"
+
+Maksimum:
+Math.max(0.012, 0.015, 0.010, 0.018) = 0.018
+toFixed(3) = "0.018"
+
+Minimum:
+Math.min(0.012, 0.015, 0.010, 0.018) = 0.010
+toFixed(3) = "0.010"
+\end{verbatim}
+
+% =========================================
+\subsection{BAGIAN 8: Render Tampilan (JSX)}
+% =========================================
+
+Ini adalah bagian yang menentukan tampilan akhir. Karena panjang, saya akan jelaskan struktur umumnya:
+
+\begin{verbatim}
+return (
+  <div>                          <- Container utama
+    
+    <header>                     <- HEADER
+      - Logo dan judul
+      - Link ke halaman Database
+      - Indikator Live/Updating
+    </header>
+    
+    <main>                       <- KONTEN UTAMA
+    
+      <section>                  <- BARIS ATAS
+        - CurrentGauge (kiri)    <- Gauge pembacaan saat ini
+        - MainChart (kanan)      <- Grafik historis
+      </section>
+      
+      <section>                  <- BARIS TENGAH
+        - Card Rata-rata
+        - Card Maksimum
+        - Card Minimum
+      </section>
+      
+      <section>                  <- BARIS BAWAH
+        - DataTable              <- Tabel riwayat
+      </section>
+      
+    </main>
+    
+  </div>
+)
+\end{verbatim}
+
+\textbf{Contoh Kode Card Statistik:}
+\begin{lstlisting}[caption=Card Rata-rata]
+<div className="bg-white rounded-2xl p-6 card-shadow 
+                hover:card-shadow-hover transition-all 
+                duration-300 border border-slate-100">
+  <div className="flex items-start justify-between mb-4">
+    <div className="w-10 h-10 bg-blue-50 rounded-lg 
+                    flex items-center justify-center">
+      <TrendingUp className="w-5 h-5 text-blue-600" />
+    </div>
+    <span className="text-xs font-semibold text-slate-500 
+                     uppercase tracking-wider">
+      Rata-rata
+    </span>
+  </div>
+  <div>
+    <p className="text-3xl font-bold text-slate-900 mb-1">
+      {avgCurrent}
+    </p>
+    <p className="text-sm text-slate-500 font-medium">
+      Ampere
+    </p>
+  </div>
+</div>
+\end{lstlisting}
+
+% =========================================
+\subsection{Ringkasan Alur Lengkap}
+% =========================================
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Dari Awal sampai Akhir:}
+\begin{enumerate}[leftmargin=*]
+    \item User membuka website
+    \item React membuat komponen SensorDashboard
+    \item State diinisialisasi (data kosong, loading = true)
+    \item useEffect dijalankan, fetchData() dipanggil
+    \item Request dikirim ke /api/sensor-data
+    \item Server membalas dengan data JSON
+    \item State diupdate (data terisi, loading = false)
+    \item React re-render tampilan dengan data baru
+    \item Interval 2 detik dimulai
+    \item Setiap 2 detik, langkah 4-8 diulang
+    \item User melihat dashboard yang selalu update!
+\end{enumerate}
+}}
+\end{center}
+
+\newpage

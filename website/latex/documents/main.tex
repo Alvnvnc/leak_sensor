@@ -1,0 +1,136 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[indonesian]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{framed}
+
+% Page geometry
+\geometry{left=2.5cm, right=2.5cm, top=2.5cm, bottom=2.5cm}
+\setlength{\headheight}{14.5pt}
+
+% Colors
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+\definecolor{keywordcolor}{rgb}{0,0,0.8}
+\definecolor{stringcolor}{rgb}{0.6,0,0}
+
+% Code listing style
+\lstdefinestyle{typescript}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen}\itshape,
+    keywordstyle=\color{keywordcolor}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{stringcolor},
+    basicstyle=\ttfamily\small,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2,
+    morekeywords={const,let,async,await,function,return,if,else,switch,case,default,
+                  import,export,from,interface,type,extends,implements,class,
+                  useState,useEffect,useCallback,try,catch,finally,throw,new}
+}
+\lstset{style=typescript}
+
+% Header and footer
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Leak Sensor Monitor}
+\lhead{Dokumentasi Lengkap}
+\cfoot{\thepage}
+
+% Title formatting
+\titleformat{\section}{\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{1em}{}
+
+\begin{document}
+
+% ============================================
+% HALAMAN JUDUL
+% ============================================
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    
+    {\Huge\bfseries Dokumentasi Lengkap\\[0.5cm]}
+    {\LARGE\bfseries Leak Sensor Monitor\\[0.3cm]}
+    {\Large Sistem Monitoring Kebocoran Arus Listrik\\[1cm]}
+    {\large Panduan Teknis dan Penjelasan Kode\\untuk Pemula\\[2cm]}
+    
+    \vfill
+    
+    {\large Domain: leaksensor.erplabdev.cloud\\[0.5cm]}
+    {\large \today}
+    
+    \vspace{2cm}
+\end{titlepage}
+
+% ============================================
+% DAFTAR ISI
+% ============================================
+\tableofcontents
+\newpage
+
+% ============================================
+% INCLUDE SEMUA BAB
+% ============================================
+
+% BAGIAN 1: PENGANTAR
+\input{chapters/01-pengantar}
+
+% BAGIAN 2: BAHASA PEMROGRAMAN
+\input{chapters/02-bahasa-pemrograman}
+
+% BAGIAN 3: FRAMEWORK
+\input{chapters/03-framework}
+
+% BAGIAN 4: STRUKTUR FILE
+\input{chapters/04-struktur-file}
+
+% BAGIAN 5: REACT
+\input{chapters/05-react}
+
+% BAGIAN 5B: JSX DAN TAILWIND CSS
+\input{chapters/05b-jsx-tailwind}
+
+% BAGIAN 6: KODE DASHBOARD
+\input{chapters/06-sensor-dashboard}
+
+% BAGIAN 7: KODE KOMPONEN
+\input{chapters/07-komponen}
+
+% BAGIAN 8: KODE API
+\input{chapters/08-api-route}
+
+% BAGIAN 9: LIBRARY
+\input{chapters/09-library}
+
+% BAGIAN 10: ALUR SISTEM
+\input{chapters/11-alur-sistem}
+
+% BAGIAN 11: RINGKASAN
+\input{chapters/12-ringkasan}
+
+% BAGIAN 13: PERSIAPAN PERTANYAAN PENGUJI
+\input{chapters/13-persiapan-penguji}
+
+\end{document}

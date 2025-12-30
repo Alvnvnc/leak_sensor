@@ -1,0 +1,63 @@
+% ============================================
+% BAB 11: ALUR SISTEM
+% ============================================
+\section{Alur Kerja Sistem}
+
+\subsection{Alur Data dari Sensor ke Website}
+
+\begin{enumerate}
+    \item \textbf{Sensor ESP32} membaca arus listrik
+    \item \textbf{ESP32} mengirim data ke \texttt{leaksensor.erplabdev.cloud/api/sensor-data}
+    \item \textbf{Cloudflare} meneruskan ke laptop melalui tunnel
+    \item \textbf{Aplikasi Next.js} menerima dan menyimpan ke database
+    \item \textbf{Jika WARNING/DANGER}, kirim notifikasi Telegram
+    \item \textbf{Website} mengambil data setiap 2 detik
+    \item \textbf{Tampilan} diperbarui secara real-time
+\end{enumerate}
+
+\subsection{Diagram Alur}
+
+\begin{verbatim}
++----------+     HTTP POST      +------------+
+|  ESP32   | -----------------> | Cloudflare |
+| (Sensor) |                    |   Tunnel   |
++----------+                    +------+-----+
+                                       |
+                                       v
++----------+     Database       +------------+
+| Telegram | <----------------- |   Laptop   |
+|   Bot    |     Notifikasi     | (Next.js)  |
++----------+                    +------+-----+
+                                       |
+                                       v
++----------+     HTTP GET       +------------+
+| Browser  | <----------------- | PostgreSQL |
+|  (User)  |                    | (Database) |
++----------+                    +------------+
+\end{verbatim}
+
+\subsection{Komponen yang Berjalan di Laptop}
+
+\begin{longtable}{|l|p{8cm}|}
+\hline
+\textbf{Program} & \textbf{Fungsi} \\
+\hline
+\endhead
+npm run dev / Docker & Menjalankan aplikasi Next.js (port 6250) \\
+\hline
+PostgreSQL & Database untuk menyimpan data sensor \\
+\hline
+cloudflared & Membuat tunnel ke Cloudflare \\
+\hline
+\end{longtable}
+
+\subsection{Apa yang Terjadi Jika Laptop Mati?}
+
+\begin{itemize}
+    \item Website tidak bisa diakses (\textbf{connection timeout})
+    \item ESP32 tidak bisa mengirim data (\textbf{data hilang})
+    \item Notifikasi Telegram tidak terkirim
+    \item Setelah laptop menyala lagi, sistem kembali normal
+\end{itemize}
+
+\newpage

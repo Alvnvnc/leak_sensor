@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Activity, AlertTriangle, CheckCircle2, XCircle, TrendingUp, BarChart3, Zap } from 'lucide-react'
+import Link from 'next/link'
+import { Activity, AlertTriangle, CheckCircle2, XCircle, TrendingUp, BarChart3, Zap, Database } from 'lucide-react'
 import CurrentGauge from './CurrentGauge'
 import DataTable from './DataTable'
 import MainChart from './MainChart'
@@ -39,26 +40,31 @@ export default function SensorDashboard() {
     current: number
     createdAt: string
   } | null>(null)
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
+  const [isRefreshing, setIsRefreshing] = useState(false)
 
   useEffect(() => {
     const fetchData = async () => {
       try {
+        setIsRefreshing(true)
         const response = await fetch('/api/sensor-data?limit=100')
         const result: ApiResponse = await response.json()
-        
+
         if (result.success) {
           setData(result.data)
           setLatestStatus(result.latestStatus)
+          setLastUpdated(new Date())
         }
       } catch (error) {
         console.error('Error fetching data:', error)
       } finally {
         setLoading(false)
+        setTimeout(() => setIsRefreshing(false), 300)
       }
     }
 
     fetchData()
-    const interval = setInterval(fetchData, 5000)
+    const interval = setInterval(fetchData, 5000) // Refresh every 5 seconds
     return () => clearInterval(interval)
   }, [])
 
@@ -120,27 +126,28 @@ export default function SensorDashboard() {
 
   // Generate data untuk main chart - menggunakan filtered data
   const chartData = [...filteredData].reverse().map((item) => ({
-    time: new Date(item.createdAt).toLocaleString('id-ID', { 
+    time: new Date(item.createdAt).toLocaleString('id-ID', {
       day: '2-digit',
       month: 'short',
-      hour: '2-digit', 
-      minute: '2-digit' 
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
     }),
     current: item.current,
   }))
 
   // Calculate statistics berdasarkan filtered data
-  const avgCurrent = filteredData.length > 0 
-    ? (filteredData.reduce((sum, d) => sum + d.current, 0) / filteredData.length).toFixed(4)
-    : '0.0000'
-  
+  const avgCurrent = filteredData.length > 0
+    ? (filteredData.reduce((sum, d) => sum + d.current, 0) / filteredData.length).toFixed(3)
+    : '0.000'
+
   const maxCurrent = filteredData.length > 0
-    ? Math.max(...filteredData.map(d => d.current)).toFixed(4)
-    : '0.0000'
-    
+    ? Math.max(...filteredData.map(d => d.current)).toFixed(3)
+    : '0.000'
+
   const minCurrent = filteredData.length > 0
-    ? Math.min(...filteredData.map(d => d.current)).toFixed(4)
-    : '0.0000'
+    ? Math.min(...filteredData.map(d => d.current)).toFixed(3)
+    : '0.000'
 
   if (loading && data.length === 0) {
     return (
@@ -168,9 +175,25 @@ export default function SensorDashboard() {
                 <p className="text-sm text-slate-500 font-medium mt-0.5">Real-time IoT monitoring system</p>
               </div>
             </div>
-            <div className="flex items-center gap-2 bg-emerald-50 px-4 py-2 rounded-full border border-emerald-200">
-              <div className="h-2 w-2 bg-emerald-500 rounded-full animate-pulse"></div>
-              <span className="text-sm text-emerald-700 font-semibold">Live</span>
+            <div className="flex items-center gap-4">
+              {lastUpdated && (
+                <div className="text-sm text-slate-500">
+                  Terakhir diperbarui: {lastUpdated.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                </div>
+              )}
+              <Link
+                href="/database"
+                className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors shadow-sm"
+              >
+                <Database className="w-4 h-4" />
+                Database
+              </Link>
+              <div className={`flex items-center gap-2 px-4 py-2 rounded-full border transition-all duration-300 ${isRefreshing ? 'bg-blue-50 border-blue-200' : 'bg-emerald-50 border-emerald-200'}`}>
+                <div className={`h-2 w-2 rounded-full animate-pulse ${isRefreshing ? 'bg-blue-500' : 'bg-emerald-500'}`}></div>
+                <span className={`text-sm font-semibold ${isRefreshing ? 'text-blue-700' : 'text-emerald-700'}`}>
+                  {isRefreshing ? 'Updating...' : 'Live'}
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -179,7 +202,7 @@ export default function SensorDashboard() {
       <main className="max-w-[1600px] mx-auto px-8 py-8">
         {/* Main Grid Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
-          
+
           {/* Left Section - Current Gauge (4 columns) */}
           <div className="lg:col-span-4">
             <div className="bg-white rounded-2xl p-8 card-shadow border border-slate-100 h-full">
@@ -187,14 +210,14 @@ export default function SensorDashboard() {
                 <h3 className="text-lg font-bold text-slate-900">Pembacaan Saat Ini</h3>
                 <p className="text-sm text-slate-500 mt-1">Arus aktual real-time</p>
               </div>
-              <CurrentGauge 
+              <CurrentGauge
                 current={latestStatus?.current || 0}
                 status={latestStatus?.status || 'N/A'}
                 maxValue={0.06}
               />
             </div>
           </div>
-          
+
           {/* Right Section - Chart (8 columns) */}
           <div className="lg:col-span-8">
             <div className="bg-white rounded-2xl p-8 card-shadow border border-slate-100 h-full">
@@ -203,7 +226,7 @@ export default function SensorDashboard() {
                   <h3 className="text-lg font-bold text-slate-900">Grafik Historis Arus</h3>
                   <p className="text-sm text-slate-500 mt-1">Monitoring data dalam rentang waktu ({filteredData.length} data points)</p>
                 </div>
-                <select 
+                <select
                   value={timeFilter}
                   onChange={(e) => setTimeFilter(e.target.value)}
                   className="bg-slate-50 text-slate-700 text-sm font-medium px-4 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent cursor-pointer"
@@ -248,7 +271,7 @@ export default function SensorDashboard() {
               <p className="text-sm text-slate-500 font-medium">Ampere</p>
             </div>
           </div>
-          
+
           {/* Minimum Card */}
           <div className="bg-white rounded-2xl p-6 card-shadow hover:card-shadow-hover transition-all duration-300 border border-slate-100">
             <div className="flex items-start justify-between mb-4">

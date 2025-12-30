@@ -9,7 +9,7 @@ interface CurrentGaugeProps {
 export default function CurrentGauge({ current, status, maxValue = 0.06 }: CurrentGaugeProps) {
   // Calculate percentage based on max value
   const percentage = Math.min((current / maxValue) * 100, 100)
-  
+
   // Determine color based on status
   const getColor = () => {
     switch (status) {
@@ -37,7 +37,7 @@ export default function CurrentGauge({ current, status, maxValue = 0.06 }: Curre
   }
 
   const colors = getColor()
-  
+
   const data = [
     { name: 'current', value: percentage },
     { name: 'remaining', value: 100 - percentage },
@@ -64,17 +64,17 @@ export default function CurrentGauge({ current, status, maxValue = 0.06 }: Curre
             </Pie>
           </PieChart>
         </ResponsiveContainer>
-        
+
         {/* Center Value */}
         <div className="absolute inset-0 flex items-end justify-center pb-8">
           <div className="text-center">
             <p className="text-6xl font-bold text-slate-900 mb-2">
-              {current.toFixed(4)}
+              {current.toFixed(3)}
             </p>
             <p className="text-lg text-slate-500 font-semibold">Ampere</p>
           </div>
         </div>
-        
+
         {/* Scale Labels */}
         <div className="absolute bottom-0 left-8 text-slate-400 text-sm font-medium">
           0 A
@@ -83,10 +83,10 @@ export default function CurrentGauge({ current, status, maxValue = 0.06 }: Curre
           {maxValue.toFixed(2)} A
         </div>
       </div>
-      
+
       {/* Status Badge */}
       <div className="mt-4">
-        <div 
+        <div
           className="px-6 py-3 rounded-full text-sm font-semibold"
           style={{
             backgroundColor: colors.light,

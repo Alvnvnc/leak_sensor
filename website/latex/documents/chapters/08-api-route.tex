@@ -1,0 +1,91 @@
+% ============================================
+% BAB 8: API ROUTE
+% ============================================
+\section{API Route - Menerima Data dari ESP32}
+
+\subsection{Apa Itu API Route?}
+
+API Route adalah "pintu masuk" untuk menerima data dari luar. Saat ESP32 mengirim data, data tersebut masuk melalui API Route.
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Analogi:}\\
+API Route seperti \textbf{resepsionis} di hotel. Tamu (ESP32) datang dengan informasi (data sensor). Resepsionis menerima, memvalidasi, dan menyimpan informasi tersebut ke database.
+}}
+\end{center}
+
+\subsection{POST /api/sensor-data - Menerima Data Baru}
+
+\begin{lstlisting}[caption=Fungsi POST]
+export async function POST(request) {
+  try {
+    // 1. Baca data JSON dari request
+    const body = await request.json()
+
+    // 2. Validasi: pastikan data lengkap
+    if (!body.current || !body.status) {
+      return NextResponse.json(
+        { success: false, error: 'Data tidak lengkap' },
+        { status: 400 }
+      )
+    }
+
+    // 3. Ekstrak dan bersihkan data
+    const current = parseFloat(body.current)
+    const status = String(body.status).toUpperCase()
+
+    // 4. Simpan ke database
+    const sensorData = await prisma.sensorData.create({
+      data: { current, status, timestamp }
+    })
+
+    // 5. Kirim notifikasi Telegram jika WARNING/DANGER
+    if (status === 'WARNING' || status === 'DANGER') {
+      sendTelegramNotification(`ALERT: Status ${status}!`)
+    }
+
+    // 6. Kirim response sukses
+    return NextResponse.json({ success: true, id: sensorData.id })
+
+  } catch (error) {
+    return NextResponse.json({ success: false }, { status: 500 })
+  }
+}
+\end{lstlisting}
+
+\subsection{GET /api/sensor-data - Mengambil Data}
+
+\begin{lstlisting}[caption=Fungsi GET]
+export async function GET(request) {
+  const page = parseInt(searchParams.get('page') || '1')
+  const limit = parseInt(searchParams.get('limit') || '20')
+  const status = searchParams.get('status')
+
+  // Ambil data dengan pagination
+  const data = await prisma.sensorData.findMany({
+    where: status ? { status } : {},
+    orderBy: { createdAt: 'desc' },
+    skip: (page - 1) * limit,
+    take: limit,
+  })
+
+  return NextResponse.json({
+    success: true,
+    data: data,
+    pagination: { page, limit, total }
+  })
+}
+\end{lstlisting}
+
+\subsection{GET /api/sensor-data/export - Export CSV}
+
+Endpoint untuk mengunduh data dalam format CSV.
+
+\textbf{Query Parameters:}
+\begin{itemize}
+    \item \texttt{status} --- Filter berdasarkan status
+    \item \texttt{startDate}, \texttt{endDate} --- Filter rentang tanggal
+    \item \texttt{days} --- Filter N hari terakhir
+\end{itemize}
+
+\newpage

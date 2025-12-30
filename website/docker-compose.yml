@@ -24,11 +24,14 @@ services:
     container_name: leak_sensor_nextjs
     restart: unless-stopped
     ports:
-      - "6050:6050"
+      - "6250:6250"
     environment:
       DATABASE_URL: postgresql://leak_sensor_user:leak_sensor_password@postgres:5432/leak_sensor_db
       NEXT_PUBLIC_APP_URL: https://leakage.backsidearea.site
       NODE_ENV: production
+      TELEGRAM_BOT_TOKEN: 8233418658:AAGb2mBuQc8IDLC7SLwu16v0WdcpS_mJ7n0
+      TELEGRAM_CHAT_ID: "766856145"
+      SENSOR_OFFLINE_THRESHOLD: "300"
     depends_on:
       postgres:
         condition: service_healthy

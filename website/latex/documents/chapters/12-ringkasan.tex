@@ -1,0 +1,80 @@
+% ============================================
+% BAB 12: RINGKASAN
+% ============================================
+\section{Ringkasan}
+
+\subsection{Konsep-Konsep Penting}
+
+\begin{longtable}{|l|p{9cm}|}
+\hline
+\textbf{Istilah} & \textbf{Penjelasan Sederhana} \\
+\hline
+\endhead
+Server & Komputer yang melayani permintaan (laptop Anda) \\
+\hline
+Framework & Kumpulan kode siap pakai (Next.js) \\
+\hline
+TypeScript & JavaScript dengan pengecekan kesalahan \\
+\hline
+React & Library untuk membuat UI dengan komponen \\
+\hline
+Database & Tempat menyimpan data (PostgreSQL) \\
+\hline
+API & Pintu masuk untuk mengirim/menerima data \\
+\hline
+\end{longtable}
+
+\subsection{File yang Perlu Diperhatikan}
+
+\begin{longtable}{|l|p{8cm}|}
+\hline
+\textbf{File} & \textbf{Kapan Diubah} \\
+\hline
+\endhead
+app/components/*.tsx & Mengubah tampilan UI \\
+\hline
+app/api/*/route.ts & Mengubah cara memproses data \\
+\hline
+lib/telegram.ts & Mengubah format notifikasi \\
+\hline
+.env & Mengganti password/token \\
+\hline
+prisma/schema.prisma & Mengubah struktur database \\
+\hline
+\end{longtable}
+
+\subsection{File yang TIDAK Boleh Diubah}
+
+\begin{itemize}
+    \item \texttt{node\_modules/} --- Ribuan file library
+    \item \texttt{.next/} --- Hasil kompilasi
+    \item \texttt{package-lock.json} --- Daftar versi library
+\end{itemize}
+
+\subsection{Perintah Penting}
+
+\begin{longtable}{|l|p{7cm}|}
+\hline
+\textbf{Perintah} & \textbf{Fungsi} \\
+\hline
+\endhead
+npm run dev & Menjalankan aplikasi dalam mode development \\
+\hline
+npm run build & Membuat build untuk production \\
+\hline
+npm start & Menjalankan aplikasi production \\
+\hline
+npx prisma db push & Sinkronisasi schema ke database \\
+\hline
+npx prisma studio & Membuka GUI untuk melihat database \\
+\hline
+\end{longtable}
+
+\subsection{Referensi Lebih Lanjut}
+
+\begin{itemize}
+    \item \textbf{Next.js}: \url{https://nextjs.org/docs}
+    \item \textbf{React}: \url{https://react.dev}
+    \item \textbf{Prisma}: \url{https://www.prisma.io/docs}
+    \item \textbf{Tailwind CSS}: \url{https://tailwindcss.com/docs}
+\end{itemize}

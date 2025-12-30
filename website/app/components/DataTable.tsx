@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Clock, Zap, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Clock, Zap, ChevronLeft, ChevronRight, Download } from 'lucide-react'
 
 interface SensorData {
   id: number
@@ -17,6 +17,8 @@ interface DataTableProps {
 
 export default function DataTable({ data, getStatusConfig }: DataTableProps) {
   const [currentPage, setCurrentPage] = useState(1)
+  const [isExporting, setIsExporting] = useState(false)
+  const [showExportMenu, setShowExportMenu] = useState(false)
   const itemsPerPage = 10
 
   // Calculate pagination
@@ -31,6 +33,35 @@ export default function DataTable({ data, getStatusConfig }: DataTableProps) {
   const goToPage = (page: number) => {
     if (page >= 1 && page <= totalPages) {
       setCurrentPage(page)
+    }
+  }
+
+  // Export to CSV function
+  const handleExport = async (days?: number) => {
+    setIsExporting(true)
+    setShowExportMenu(false)
+    try {
+      const url = days ? `/api/sensor-data/export?days=${days}` : '/api/sensor-data/export'
+      const response = await fetch(url)
+
+      if (!response.ok) {
+        throw new Error('Export failed')
+      }
+
+      const blob = await response.blob()
+      const downloadUrl = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = downloadUrl
+      a.download = `sensor_data_${new Date().toISOString().split('T')[0]}.csv`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      window.URL.revokeObjectURL(downloadUrl)
+    } catch (error) {
+      console.error('Export error:', error)
+      alert('Gagal mengexport data. Silakan coba lagi.')
+    } finally {
+      setIsExporting(false)
     }
   }
 
@@ -79,12 +110,58 @@ export default function DataTable({ data, getStatusConfig }: DataTableProps) {
             <h3 className="text-lg font-bold text-slate-900">Riwayat Pembacaan Sensor</h3>
             <p className="text-sm text-slate-500 mt-1">Data terbaru dari sensor monitoring</p>
           </div>
-          <div className="text-sm text-slate-500 font-medium">
-            {data.length} entries
+          <div className="flex items-center gap-4">
+            <div className="text-sm text-slate-500 font-medium">
+              {data.length} entries
+            </div>
+            {/* Export Button with Dropdown */}
+            <div className="relative">
+              <button
+                onClick={() => setShowExportMenu(!showExportMenu)}
+                disabled={isExporting}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${isExporting
+                  ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                  : 'bg-blue-600 text-white hover:bg-blue-700 shadow-sm hover:shadow-md'
+                  }`}
+              >
+                <Download className="w-4 h-4" />
+                {isExporting ? 'Exporting...' : 'Download CSV'}
+              </button>
+
+              {/* Dropdown Menu */}
+              {showExportMenu && (
+                <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-lg shadow-lg border border-slate-200 py-2 z-10">
+                  <button
+                    onClick={() => handleExport()}
+                    className="w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 transition-colors"
+                  >
+                    Semua Data
+                  </button>
+                  <button
+                    onClick={() => handleExport(1)}
+                    className="w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 transition-colors"
+                  >
+                    Hari Ini
+                  </button>
+                  <button
+                    onClick={() => handleExport(7)}
+                    className="w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 transition-colors"
+                  >
+                    7 Hari Terakhir
+                  </button>
+                  <button
+                    onClick={() => handleExport(30)}
+                    className="w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 transition-colors"
+                  >
+                    30 Hari Terakhir
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
-      
+
       <div className="overflow-x-auto">
         <table className="min-w-full">
           <thead>
@@ -107,7 +184,7 @@ export default function DataTable({ data, getStatusConfig }: DataTableProps) {
             {currentData.map((item) => {
               const statusConfig = getStatusConfig(item.status)
               const StatusIcon = statusConfig.icon
-              
+
               return (
                 <tr key={item.id} className="hover:bg-slate-50 transition-colors">
                   <td className="px-8 py-4 whitespace-nowrap">
@@ -121,6 +198,7 @@ export default function DataTable({ data, getStatusConfig }: DataTableProps) {
                         month: 'short',
                         hour: '2-digit',
                         minute: '2-digit',
+                        second: '2-digit',
                       })}
                     </div>
                   </td>
@@ -128,7 +206,7 @@ export default function DataTable({ data, getStatusConfig }: DataTableProps) {
                     <div className="flex items-center gap-2">
                       <Zap className="w-4 h-4 text-blue-500" />
                       <span className="text-sm font-semibold text-slate-900">
-                        {item.current.toFixed(4)} A
+                        {item.current.toFixed(3)} A
                       </span>
                     </div>
                   </td>
@@ -154,17 +232,16 @@ export default function DataTable({ data, getStatusConfig }: DataTableProps) {
               <span className="font-semibold text-slate-900">{endEntry}</span> dari{' '}
               <span className="font-semibold text-slate-900">{data.length}</span> entries
             </div>
-            
+
             <div className="flex items-center gap-2">
               {/* Previous Button */}
               <button
                 onClick={() => goToPage(currentPage - 1)}
                 disabled={currentPage === 1}
-                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  currentPage === 1
-                    ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                    : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200'
-                }`}
+                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${currentPage === 1
+                  ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                  : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200'
+                  }`}
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -185,11 +262,10 @@ export default function DataTable({ data, getStatusConfig }: DataTableProps) {
                     <button
                       key={pageNum}
                       onClick={() => goToPage(pageNum)}
-                      className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                        currentPage === pageNum
-                          ? 'bg-blue-600 text-white shadow-sm'
-                          : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200'
-                      }`}
+                      className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${currentPage === pageNum
+                        ? 'bg-blue-600 text-white shadow-sm'
+                        : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200'
+                        }`}
                     >
                       {pageNum}
                     </button>
@@ -201,11 +277,10 @@ export default function DataTable({ data, getStatusConfig }: DataTableProps) {
               <button
                 onClick={() => goToPage(currentPage + 1)}
                 disabled={currentPage === totalPages}
-                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  currentPage === totalPages
-                    ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                    : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200'
-                }`}
+                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${currentPage === totalPages
+                  ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                  : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200'
+                  }`}
               >
                 <ChevronRight className="w-4 h-4" />
               </button>

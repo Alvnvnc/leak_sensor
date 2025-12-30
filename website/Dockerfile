@@ -53,9 +53,9 @@ RUN mkdir -p ./public && chown nextjs:nodejs ./public
 
 USER nextjs
 
-EXPOSE 6050
+EXPOSE 6250
 
-ENV PORT 6050
+ENV PORT 6250
 ENV HOSTNAME "0.0.0.0"
 
 CMD ["node", "server.js"]
